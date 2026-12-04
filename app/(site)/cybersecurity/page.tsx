@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Bullets, Container, PageHero, Row, Section, StatusTag } from "@/components/layout";
 import { getCredentials, getExperience, getLabs, getResearch, getStages } from "@/lib/content";
 import type { LabProject } from "@/content/types";
-import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "Cybersecurity and GRC",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
         "ISC2 Certified in Cybersecurity, Cyber Core Associate with the Ubuntu Bridge Initiative, and 22 hands-on projects from the Google Cybersecurity Professional Certificate.",
 };
 
-const groupOrder: LabProject["group"][] = [
+const preferredGroupOrder: LabProject["group"][] = [
     "Governance, risk and compliance",
     "Network and incident analysis",
     "Detection and response",
@@ -21,11 +21,9 @@ function HeroSecurityVisual() {
     return (
         <div className="flex flex-col items-center text-center lg:items-end lg:text-right">
             <div className="relative flex h-45 w-45 items-center justify-center sm:h-52 sm:w-52">
-                {/* Subtle outer perimeter rings */}
                 <div className="pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-white/5" />
                 <div className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-white/25" />
 
-                {/* Large Shield Icon */}
                 <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -66,6 +64,11 @@ export default async function CybersecurityPage() {
     const ubi = experience.find((e) => e.id === "ubi");
     const others = experience.filter((e) => e.id !== "ubi");
 
+    const dynamicGroups = Array.from(new Set(labs.map((l) => l.group))).filter(
+        (g) => !preferredGroupOrder.includes(g),
+    );
+    const groupOrder = [...preferredGroupOrder, ...dynamicGroups];
+
     return (
         <div className="bg-paper text-ink transition-colors duration-300">
             <div className="border-b border-line bg-surface">
@@ -87,7 +90,9 @@ export default async function CybersecurityPage() {
                 tone="amber"
                 title="Risk, evidence and response, written so others can act on it."
                 lead="Certified in Cybersecurity by ISC2, a Cyber Core Associate with the Ubuntu Bridge Initiative, and finished 22 hands-on projects on the Google Cybersecurity Professional Certificate."
-                items={credentials.filter((c) => c.id === "isc2-cc" || c.id === "google-cyber").map((c) => c.name)}
+                items={credentials
+                    .filter((c) => c.id === "isc2-cc" || c.id === "google-cyber")
+                    .map((c) => c.name)}
                 itemsLabel="Certifications"
                 visual={<HeroSecurityVisual />}
             />
@@ -103,7 +108,7 @@ export default async function CybersecurityPage() {
                             </p>
                             <p className="mt-2 text-muted">{ubi.summary}</p>
                         </>
-                    ): undefined
+                    ) : undefined
                 }
             >
                 <ol className="divide-y divide-line rounded-2xl border border-line bg-surface px-6">
@@ -127,26 +132,41 @@ export default async function CybersecurityPage() {
             {others.length > 0 ? (
                 <Section title="Experience">
                     <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                        {others.map((job) => (
-                            <Row
-                                key={job.id}
-                                meta={
-                                    <>
-                                        <p>{job.period}</p>
-                                        {job.status ? (
-                                            <p className="mt-2">
-                                                <StatusTag status={job.status} tone="amber" />
-                                            </p>
-                                        ) : null}
-                                    </>
-                                }
-                                title={job.role}
-                                subtitle={job.org}
-                            >
-                                {job.summary ? <p className="mb-4 max-w-2xl text-muted">{job.summary}</p> : null}
-                                <Bullets items={job.bullets} />
-                            </Row>
-                        ))}
+                        {others.map((job) => {
+                            const jobDocLink = job.docUrl || job.externalUrl || job.url;
+                            return (
+                                <Row
+                                    key={job.id}
+                                    meta={
+                                        <>
+                                            <p>{job.period}</p>
+                                            {job.status ? (
+                                                <p className="mt-2">
+                                                    <StatusTag status={job.status} tone="amber" />
+                                                </p>
+                                            ) : null}
+                                        </>
+                                    }
+                                    title={job.role}
+                                    subtitle={job.org}
+                                >
+                                    {job.summary ? <p className="mb-4 max-w-2xl text-muted">{job.summary}</p> : null}
+                                    <Bullets items={job.bullets} />
+                                    {jobDocLink ? (
+                                        <p className="mt-4">
+                                            <a
+                                                href={jobDocLink}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-sm font-semibold text-violet-deep underline underline-offset-4 hover:opacity-80 dark:text-violet-light"
+                                            >
+                                                {job.docUrl ? "View documentation" : "Open link"}
+                                            </a>
+                                        </p>
+                                    ) : null}
+                                </Row>
+                            );
+                        })}
                     </div>
                 </Section>
             ) : null}
@@ -159,6 +179,7 @@ export default async function CybersecurityPage() {
                 <div className="space-y-12">
                     {groupOrder.map((group) => {
                         const items = labs.filter((l) => l.group === group);
+                        if (items.length === 0) return null;
                         return (
                             <div key={group} className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -168,29 +189,47 @@ export default async function CybersecurityPage() {
                   </span>
                                 </div>
                                 <ul className="mt-5 divide-y divide-line border-t border-line">
-                                    {items.map((lab) => (
-                                        <li key={lab.id} className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-[6.5rem_1fr_16rem]">
-                                            <p className="font-display text-[0.95rem] font-semibold text-violet-deep dark:text-violet-light">
-                                                Project {lab.number}
-                                            </p>
-                                            <div>
-                                                <h4 className="font-display text-lg font-semibold leading-snug text-ink">
-                                                    {lab.title}
-                                                </h4>
-                                                <p className="mt-1 max-w-2xl text-[0.98rem] text-muted">{lab.summary}</p>
-                                            </div>
-                                            <ul className="flex flex-wrap content-start gap-1.5 text-[0.85rem] text-muted md:justify-end">
-                                                {lab.tags.map((tag) => (
-                                                    <li
-                                                        key={tag}
-                                                        className="rounded-md border border-line bg-paper px-2.5 py-0.5 text-ink/80"
-                                                    >
-                                                        {tag}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </li>
-                                    ))}
+                                    {items.map((lab) => {
+                                        const labDocLink = lab.docUrl || lab.repoUrl || lab.externalUrl || lab.url;
+                                        return (
+                                            <li
+                                                key={lab.id}
+                                                className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-[6.5rem_1fr_16rem]"
+                                            >
+                                                <p className="font-display text-[0.95rem] font-semibold text-violet-deep dark:text-violet-light">
+                                                    Project {lab.number}
+                                                </p>
+                                                <div>
+                                                    <h4 className="font-display text-lg font-semibold leading-snug text-ink">
+                                                        {lab.title}
+                                                    </h4>
+                                                    <p className="mt-1 max-w-2xl text-[0.98rem] text-muted">{lab.summary}</p>
+                                                    {labDocLink ? (
+                                                        <p className="mt-2">
+                                                            <a
+                                                                href={labDocLink}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="text-sm font-semibold text-violet-deep underline underline-offset-4 hover:opacity-80 dark:text-violet-light"
+                                                            >
+                                                                {lab.docUrl ? "View report / PDF" : "View resource"}
+                                                            </a>
+                                                        </p>
+                                                    ) : null}
+                                                </div>
+                                                <ul className="flex flex-wrap content-start gap-1.5 text-[0.85rem] text-muted md:justify-end">
+                                                    {lab.tags.map((tag) => (
+                                                        <li
+                                                            key={tag}
+                                                            className="rounded-md border border-line bg-paper px-2.5 py-0.5 text-ink/80"
+                                                        >
+                                                            {tag}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             </div>
                         );
@@ -204,20 +243,35 @@ export default async function CybersecurityPage() {
                 intro="Written during my internship at ChamsMobile. These are summaries only."
             >
                 <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {research.map((paper) => (
-                        <Row key={paper.id} meta={<p>{paper.context}</p>} title={paper.title}>
-                            <p className="max-w-2xl text-ink/90">{paper.summary}</p>
-                        </Row>
-                    ))}
+                    {research.map((paper) => {
+                        const paperLink = paper.docUrl || paper.externalUrl || paper.url;
+                        return (
+                            <Row key={paper.id} meta={<p>{paper.context}</p>} title={paper.title}>
+                                <p className="max-w-2xl text-ink/90">{paper.summary}</p>
+                                {paperLink ? (
+                                    <p className="mt-3">
+                                        <a
+                                            href={paperLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm font-semibold text-violet-deep underline underline-offset-4 hover:opacity-80 dark:text-violet-light"
+                                        >
+                                            {paper.docUrl ? "Download / View document" : "Open link"}
+                                        </a>
+                                    </p>
+                                ) : null}
+                            </Row>
+                        );
+                    })}
                 </div>
             </Section>
 
             <Container className="pb-8">
                 <p className="text-sm text-muted">
                     Want to see hands-on builds and case studies across tracks? Check out the{" "}
-                    <a href="/works" className="font-semibold text-violet-deep dark:text-violet-light">
+                    <Link href="/works" className="font-semibold text-violet-deep dark:text-violet-light">
                         Works gallery
-                    </a>
+                    </Link>
                     .
                 </p>
             </Container>

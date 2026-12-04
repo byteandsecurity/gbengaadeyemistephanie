@@ -24,14 +24,18 @@ function idColumn(table: PgTable): PgColumn {
   return getTableColumns(table).id as PgColumn;
 }
 
+function hasColumn(table: PgTable, columnName: string): boolean {
+  return columnName in getTableColumns(table);
+}
+
 function slugify(text: string): string {
   return (
-    text
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 48) || "item"
+      text
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 48) || "item"
   );
 }
 
@@ -46,22 +50,27 @@ async function uniqueId(table: PgTable, base: string): Promise<string> {
   return `${base}-${Date.now().toString(36)}`;
 }
 
-function changedFields(fields: Field[], existing: Record<string, unknown>, next: Record<string, unknown>): string[] {
+function changedFields(
+    fields: Field[],
+    existing: Record<string, unknown>,
+    next: Record<string, unknown>,
+): string[] {
   return fields
-    .filter((f) => JSON.stringify(existing[f.name] ?? null) !== JSON.stringify(next[f.name] ?? null))
-    .map((f) => f.name);
+      .filter((f) => JSON.stringify(existing[f.name] ?? null) !== JSON.stringify(next[f.name] ?? null))
+      .map((f) => f.name);
 }
 
-/** Make the public pages pick up the change straight away. */
+/** Make the public pages and admin views pick up changes immediately. */
 function refreshSite() {
   revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
 }
 
 export async function saveEntry(
-  slug: string,
-  id: string | null,
-  _prev: FormState,
-  formData: FormData,
+    slug: string,
+    id: string | null,
+    _prev: FormState,
+    formData: FormData,
 ): Promise<FormState> {
   const session = await requireAdmin();
   const collection = findCollection(slug);
@@ -71,42 +80,156 @@ export async function saveEntry(
   const published = formData.get("published") === "on";
   const result = validate(collection.fields, raw);
   if (!result.ok) {
-    return { errors: result.errors, values: raw, published, nonce: Date.now(), message: "Some fields need attention." };
+    return {
+      errors: result.errors,
+      values: raw,
+      published,
+      nonce: Date.now(),
+      message: "Some fields need attention.",
+    };
   }
 
   const db = getDb();
   const table = collection.table;
   const idCol = idColumn(table);
-  let targetId = id;
+  const actor = session.user.email ?? "admin";
 
   if (id) {
     const [existing] = await db.select().from(table).where(eq(idCol, id));
     if (!existing) notFound();
-    const changed = changedFields(collection.fields, existing as Record<string, unknown>, result.values);
-    if ((existing as { published: boolean }).published !== published) changed.push("published");
+    const changed = changedFields(
+        collection.fields,
+        existing as Record<string, unknown>,
+        result.values,
+    );
+    if ((existing as { published?: boolean }).published !== published) changed.push("published");
+
+    const updatePayload: Record<string, unknown> = {
+      ...result.values,
+      published,
+    };
+    if (hasColumn(table, "updatedAt")) {
+      updatePayload.updatedAt = new Date();
+    }
+
     await db
-      .update(table)
-      .set({ ...result.values, published, updatedAt: new Date() } as never)
-      .where(eq(idCol, id));
-    await audit(session.user.email, "update", `${slug}/${id}`, changed.length ? `changed: ${changed.join(", ")}` : "no changes");
+        .update(table)
+        .set(updatePayload as never)
+        .where(eq(idCol, id));
+
+    await audit(
+        actor,
+        "item.update",
+        `${slug}/${id}`,
+        changed.length ? `changed: ${changed.join(", ")}` : "no changes",
+    );
   } else {
-    targetId = await uniqueId(table, slugify(String(result.values[collection.titleField] ?? "item")));
-    await db.insert(table).values({ id: targetId, ...result.values, published } as never);
-    await audit(session.user.email, "create", `${slug}/${targetId}`);
+    const titleText = String(result.values[collection.titleField] ?? "item");
+    const targetId = await uniqueId(table, slugify(titleText));
+    const insertPayload: Record<string, unknown> = {
+      id: targetId,
+      ...result.values,
+      published,
+    };
+
+    if (hasColumn(table, "slug") && !insertPayload.slug) {
+      insertPayload.slug = slugify(titleText);
+    }
+    if (hasColumn(table, "tier") && !insertPayload.tier) {
+      insertPayload.tier = "featured";
+    }
+    if (hasColumn(table, "lifecycleState") && !insertPayload.lifecycleState) {
+      insertPayload.lifecycleState = "live";
+    }
+
+    await db.insert(table).values(insertPayload as never);
+    await audit(actor, "item.create", `${slug}/${targetId}`);
   }
 
   refreshSite();
   redirect(`/admin/c/${slug}?notice=${id ? "saved" : "created"}`);
 }
 
+/** Soft-deletes an entry by setting lifecycle_state = 'deleted' (30-day retention). */
 export async function deleteEntry(slug: string, id: string): Promise<void> {
   const session = await requireAdmin();
   const collection = findCollection(slug);
   if (!collection) notFound();
-  await getDb().delete(collection.table).where(eq(idColumn(collection.table), id));
-  await audit(session.user.email, "delete", `${slug}/${id}`);
+
+  const table = collection.table;
+  const actor = session.user.email ?? "admin";
+  const payload: Record<string, unknown> = { published: false };
+
+  if (hasColumn(table, "lifecycleState")) {
+    payload.lifecycleState = "deleted";
+  }
+  if (hasColumn(table, "deletedAt")) {
+    payload.deletedAt = new Date();
+  }
+  if (hasColumn(table, "updatedAt")) {
+    payload.updatedAt = new Date();
+  }
+
+  await getDb()
+      .update(table)
+      .set(payload as never)
+      .where(eq(idColumn(table), id));
+
+  await audit(actor, "item.trash", `${slug}/${id}`, "moved to trash (lifecycle_state: deleted)");
   refreshSite();
   redirect(`/admin/c/${slug}?notice=deleted`);
+}
+
+export async function archiveEntry(slug: string, id: string): Promise<void> {
+  const session = await requireAdmin();
+  const collection = findCollection(slug);
+  if (!collection) notFound();
+
+  const table = collection.table;
+  const payload: Record<string, unknown> = { published: false };
+  if (hasColumn(table, "lifecycleState")) payload.lifecycleState = "archive";
+  if (hasColumn(table, "updatedAt")) payload.updatedAt = new Date();
+
+  await getDb()
+      .update(table)
+      .set(payload as never)
+      .where(eq(idColumn(table), id));
+
+  await audit(session.user.email ?? "admin", "item.archive", `${slug}/${id}`);
+  refreshSite();
+  redirect(`/admin/c/${slug}?notice=archived`);
+}
+
+export async function restoreEntry(slug: string, id: string): Promise<void> {
+  const session = await requireAdmin();
+  const collection = findCollection(slug);
+  if (!collection) notFound();
+
+  const table = collection.table;
+  const payload: Record<string, unknown> = { published: true };
+  if (hasColumn(table, "lifecycleState")) payload.lifecycleState = "live";
+  if (hasColumn(table, "deletedAt")) payload.deletedAt = null;
+  if (hasColumn(table, "updatedAt")) payload.updatedAt = new Date();
+
+  await getDb()
+      .update(table)
+      .set(payload as never)
+      .where(eq(idColumn(table), id));
+
+  await audit(session.user.email ?? "admin", "item.restore", `${slug}/${id}`);
+  refreshSite();
+  redirect(`/admin/c/${slug}?notice=restored`);
+}
+
+export async function permanentlyDeleteEntry(slug: string, id: string): Promise<void> {
+  const session = await requireAdmin();
+  const collection = findCollection(slug);
+  if (!collection) notFound();
+
+  await getDb().delete(collection.table).where(eq(idColumn(collection.table), id));
+  await audit(session.user.email ?? "admin", "item.delete_permanent", `${slug}/${id}`);
+  refreshSite();
+  redirect(`/admin/c/${slug}?notice=purged`);
 }
 
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -114,19 +237,116 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   const raw = readForm(formData, profileFields);
   const result = validate(profileFields, raw);
   if (!result.ok) {
-    return { errors: result.errors, values: raw, nonce: Date.now(), message: "Some fields need attention." };
+    return {
+      errors: result.errors,
+      values: raw,
+      nonce: Date.now(),
+      message: "Some fields need attention.",
+    };
   }
 
   const db = getDb();
+  const actor = session.user.email ?? "admin";
   const [existing] = await db.select().from(t.profile).where(eq(t.profile.id, 1));
-  const changed = existing ? changedFields(profileFields, existing as Record<string, unknown>, result.values) : ["created"];
+  const changed = existing
+      ? changedFields(profileFields, existing as Record<string, unknown>, result.values)
+      : ["created"];
+
   const values = { ...result.values, updatedAt: new Date() } as never;
   await db
-    .insert(t.profile)
-    .values({ id: 1, ...(values as object) } as never)
-    .onConflictDoUpdate({ target: t.profile.id, set: values });
-  await audit(session.user.email, "update", "profile", changed.length ? `changed: ${changed.join(", ")}` : "no changes");
+      .insert(t.profile)
+      .values({ id: 1, ...(values as object) } as never)
+      .onConflictDoUpdate({ target: t.profile.id, set: values });
+
+  await audit(
+      actor,
+      "profile.update",
+      "profile",
+      changed.length ? `changed: ${changed.join(", ")}` : "no changes",
+  );
 
   refreshSite();
   return { message: "Saved. The site has been updated.", values: raw, nonce: Date.now() };
+}
+
+export type ProfileSectionKey =
+    | "basic"
+    | "media"
+    | "contact"
+    | "focus"
+    | "software"
+    | "security"
+    | "brand";
+
+const PROFILE_SECTION_FIELDS: Record<ProfileSectionKey, string[]> = {
+  basic: ["name", "shortName", "headline", "intro", "about"],
+  media: ["avatarUrl", "cvDocUrl"],
+  contact: ["email", "linkedin", "github", "socialLinks"],
+  focus: ["focusAreas"],
+  software: ["softwareTitle", "softwareLead", "softwareProof", "softwareCta"],
+  security: ["securityTitle", "securityLead", "securityProof", "securityCta"],
+  brand: ["brandGithub", "brandLinks"],
+};
+
+export async function saveProfileSection(
+    section: ProfileSectionKey,
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> {
+  const session = await requireAdmin();
+  const allowedNames = PROFILE_SECTION_FIELDS[section];
+  if (!allowedNames) {
+    return { message: "Unknown profile section.", nonce: Date.now() };
+  }
+
+  const sectionFields = profileFields.filter((f) => allowedNames.includes(f.name));
+  const raw = readForm(formData, sectionFields);
+  const result = validate(sectionFields, raw);
+
+  if (!result.ok) {
+    return {
+      errors: result.errors,
+      values: raw,
+      nonce: Date.now(),
+      message: "Please fix the highlighted fields in this section.",
+    };
+  }
+
+  const db = getDb();
+  const actor = session.user.email ?? "admin";
+  const [existing] = await db.select().from(t.profile).where(eq(t.profile.id, 1));
+
+  const changed = existing
+      ? changedFields(sectionFields, existing as Record<string, unknown>, result.values)
+      : allowedNames;
+
+  // Merge with existing profile row so untouched sections remain intact
+  const mergedValues = {
+    ...(existing ?? {}),
+    ...result.values,
+    updatedAt: new Date(),
+  };
+  delete (mergedValues as { id?: unknown }).id;
+
+  await db
+      .insert(t.profile)
+      .values({ id: 1, ...(mergedValues as object) } as never)
+      .onConflictDoUpdate({
+        target: t.profile.id,
+        set: { ...result.values, updatedAt: new Date() } as never,
+      });
+
+  await audit(
+      actor,
+      "profile.update",
+      `profile:${section}`,
+      changed.length ? `changed: ${changed.join(", ")}` : "no changes",
+  );
+
+  refreshSite();
+  return {
+    message: "Section saved and live site updated.",
+    values: raw,
+    nonce: Date.now(),
+  };
 }

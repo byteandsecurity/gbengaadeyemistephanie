@@ -18,7 +18,9 @@ export default async function NewEntryPage({ params }: NewEntryPageProps) {
     const collection = findCollection(slug);
     if (!collection) notFound();
 
-    const res = await getDb().execute<{ next: number }>(sql`select coalesce(max(position), -1)::int + 1 as next from ${collection.table}`);
+    const res = await getDb().execute<{ next: number }>(
+        sql`select coalesce(max(position), -1)::int + 1 as next from ${collection.table}`,
+    );
     const initial: FormValues = {};
     for (const f of collection.fields) initial[f.name] = f.type === "checkboxes" ? [] : "";
     initial.position = String(res.rows[0]?.next ?? 0);

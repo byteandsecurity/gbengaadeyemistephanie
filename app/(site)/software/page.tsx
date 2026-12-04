@@ -101,61 +101,104 @@ export default async function SoftwarePage() {
 
             <Section title="Experience">
                 <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {experience.map((job) => (
-                        <Row
-                            key={job.id}
-                            meta={
-                                <>
-                                    <p>{job.period}</p>
-                                    {job.place ? <p className="mt-0.5 text-muted">{job.place}</p> : null}
-                                    {job.status ? (
-                                        <p className="mt-2">
-                                            <StatusTag status={job.status} tone="cobalt" />
-                                        </p>
-                                    ) : null}
-                                </>
-                            }
-                            title={job.role}
-                            subtitle={job.org}
-                        >
-                            {job.summary ? <p className="mb-4 max-w-2xl text-muted">{job.summary}</p> : null}
-                            <Bullets items={job.bullets} />
-                        </Row>
-                    ))}
+                    {experience.map((job) => {
+                        const jobLink = job.docUrl || job.externalUrl || job.url;
+                        return (
+                            <Row
+                                key={job.id}
+                                meta={
+                                    <>
+                                        <p>{job.period}</p>
+                                        {job.place ? <p className="mt-0.5 text-muted">{job.place}</p> : null}
+                                        {job.status ? (
+                                            <p className="mt-2">
+                                                <StatusTag status={job.status} tone="cobalt" />
+                                            </p>
+                                        ) : null}
+                                    </>
+                                }
+                                title={job.role}
+                                subtitle={job.org}
+                            >
+                                {job.summary ? <p className="mb-4 max-w-2xl text-muted">{job.summary}</p> : null}
+                                <Bullets items={job.bullets} />
+                                {jobLink ? (
+                                    <p className="mt-4">
+                                        <a
+                                            href={jobLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm font-semibold text-emerald-deep underline underline-offset-4 hover:opacity-80 dark:text-emerald-light"
+                                        >
+                                            {job.docUrl ? "View documentation" : "Open link"}
+                                        </a>
+                                    </p>
+                                ) : null}
+                            </Row>
+                        );
+                    })}
                 </div>
             </Section>
 
             <Section title="Projects">
                 <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {projects.map((project) => (
-                        <Row
-                            key={project.id}
-                            meta={
-                                <>
-                                    <p>
-                                        <StatusTag status={project.status} tone="cobalt" />
+                    {projects.map((project) => {
+                        const links: Array<{ label: string; href: string }> = [];
+                        if (project.liveUrl) links.push({ label: "Live demo", href: project.liveUrl });
+                        if (project.repoUrl) links.push({ label: "Repository", href: project.repoUrl });
+                        if (project.docUrl) links.push({ label: "Documentation", href: project.docUrl });
+                        if (project.externalUrl) links.push({ label: "External link", href: project.externalUrl });
+
+                        return (
+                            <Row
+                                key={project.id}
+                                meta={
+                                    <>
+                                        <p>
+                                            <StatusTag status={project.status} tone="cobalt" />
+                                        </p>
+                                        {project.period ? <p className="mt-2 text-muted">{project.period}</p> : null}
+                                        <div className="mt-3 flex flex-wrap gap-1.5">
+                                            {project.stack.map((tech) => (
+                                                <span
+                                                    key={tech}
+                                                    className="rounded-md border border-line bg-paper px-2 py-0.5 text-xs text-ink/80"
+                                                >
+                          {tech}
+                        </span>
+                                            ))}
+                                        </div>
+                                    </>
+                                }
+                                title={project.title}
+                            >
+                                {project.tagline ? (
+                                    <p className="mb-2 font-display text-sm font-semibold text-emerald-deep dark:text-emerald-light">
+                                        {project.tagline}
                                     </p>
-                                    {project.period ? <p className="mt-2 text-muted">{project.period}</p> : null}
-                                    <div className="mt-3 flex flex-wrap gap-1.5">
-                                        {project.stack.map((tech) => (
-                                            <span
-                                                key={tech}
-                                                className="rounded-md border border-line bg-paper px-2 py-0.5 text-xs text-ink/80"
+                                ) : null}
+                                <p className="max-w-2xl text-ink/90">{project.description}</p>
+                                <div className="mt-4">
+                                    <Bullets items={project.highlights} />
+                                </div>
+                                {links.length > 0 ? (
+                                    <div className="mt-4 flex flex-wrap gap-4">
+                                        {links.map((item) => (
+                                            <a
+                                                key={`${project.id}-${item.label}`}
+                                                href={item.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-sm font-semibold text-emerald-deep underline underline-offset-4 hover:opacity-80 dark:text-emerald-light"
                                             >
-                        {tech}
-                      </span>
+                                                {item.label}
+                                            </a>
                                         ))}
                                     </div>
-                                </>
-                            }
-                            title={project.title}
-                        >
-                            <p className="max-w-2xl text-ink/90">{project.description}</p>
-                            <div className="mt-4">
-                                <Bullets items={project.highlights} />
-                            </div>
-                        </Row>
-                    ))}
+                                ) : null}
+                            </Row>
+                        );
+                    })}
                 </div>
             </Section>
 
@@ -165,11 +208,26 @@ export default async function SoftwarePage() {
                 intro="Written during my internship at ChamsMobile. These are summaries only."
             >
                 <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {research.map((paper) => (
-                        <Row key={paper.id} meta={<p>{paper.context}</p>} title={paper.title}>
-                            <p className="max-w-2xl text-ink/90">{paper.summary}</p>
-                        </Row>
-                    ))}
+                    {research.map((paper) => {
+                        const paperLink = paper.docUrl || paper.externalUrl || paper.url;
+                        return (
+                            <Row key={paper.id} meta={<p>{paper.context}</p>} title={paper.title}>
+                                <p className="max-w-2xl text-ink/90">{paper.summary}</p>
+                                {paperLink ? (
+                                    <p className="mt-3">
+                                        <a
+                                            href={paperLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm font-semibold text-emerald-deep underline underline-offset-4 hover:opacity-80 dark:text-emerald-light"
+                                        >
+                                            {paper.docUrl ? "Download / View document" : "Open link"}
+                                        </a>
+                                    </p>
+                                ) : null}
+                            </Row>
+                        );
+                    })}
                 </div>
             </Section>
 

@@ -2,18 +2,24 @@ import type { Profile } from "@/content/types";
 import { BrandIcon } from "./BrandIcon";
 import { ContactComposer } from "./ContactComposer";
 
-// Extend Profile locally until we add brandUrl & whatsapp to db/schema.ts & admin
-type ExtendedProfile = Profile & {
-  brandUrl?: string;
-  whatsapp?: string;
-  tagline?: string;
-};
+interface SiteFooterProps {
+  profile: Profile & {
+    whatsapp?: string;
+    tagline?: string;
+  };
+}
 
-export function SiteFooter({ profile }: { profile: ExtendedProfile }) {
-  const brandHref = profile.brandUrl && profile.brandUrl.trim() !== "" ? profile.brandUrl : "#";
+export function SiteFooter({ profile }: SiteFooterProps) {
+  const brandHref =
+      profile.brandLinks?.find((link) => link.trim() !== "")?.trim() ||
+      (profile.brandGithub && profile.brandGithub.trim() !== ""
+          ? profile.brandGithub.trim()
+          : "#");
   const isBrandLive = brandHref !== "#";
   const brandGithubHref =
-      profile.brandGithub && profile.brandGithub.trim() !== "" ? profile.brandGithub.trim() : null;
+      profile.brandGithub && profile.brandGithub.trim() !== ""
+          ? profile.brandGithub.trim()
+          : null;
 
   const oneLiner =
       profile.tagline ||
@@ -105,7 +111,11 @@ export function SiteFooter({ profile }: { profile: ExtendedProfile }) {
           </div>
 
           {/* Right Column: Interactive Email / WhatsApp Panel */}
-          <ContactComposer email={profile.email} whatsappNumber={profile.whatsapp} />
+          <ContactComposer
+              email={profile.email}
+              whatsappNumber={profile.whatsapp}
+              recipientName={profile.shortName || profile.name}
+          />
         </div>
 
         {/* Bottom Bar: Name + One-Line Saying */}

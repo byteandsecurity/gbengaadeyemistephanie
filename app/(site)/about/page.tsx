@@ -4,14 +4,14 @@ import { Container, Section } from "@/components/layout";
 import { getProfile } from "@/lib/content";
 import { BrandIcon } from "@/components/BrandIcon";
 
-type ExtendedProfile = Awaited<ReturnType<typeof getProfile>> & {
-    brandUrl?: string;
-};
-
 export default async function AboutPage() {
-    const profile = (await getProfile()) as ExtendedProfile;
-    const brandHref = profile.brandUrl && profile.brandUrl.trim() !== "" ? profile.brandUrl : "#";
+    const profile = await getProfile();
+    const brandHref =
+        (profile.brandLinks && profile.brandLinks[0]) ||
+        (profile.brandGithub && profile.brandGithub.trim() !== "" ? profile.brandGithub : "#");
     const isBrandLive = brandHref !== "#";
+    const portraitSrc = profile.avatarUrl || "/induction.jpg";
+    const extraSocials = (profile.socialLinks ?? []).filter(Boolean);
 
     const pillars = [
         {
@@ -68,19 +68,55 @@ export default async function AboutPage() {
                             </h1>
 
                             <div className="mt-6 space-y-4 text-base leading-relaxed text-ink/90 sm:text-lg">
-                                <p>
-                                    I am <strong className="text-ink">{profile.name}</strong>, a Software Architect and
-                                    Cybersecurity Governance, Risk, and Compliance (GRC) specialist. I hold a
-                                    First-Class B.Sc. in Computer Science from Afe Babalola University and carry
-                                    certifications including ISC2 Certified in Cybersecurity (CC) and the Google
-                                    Cybersecurity Professional certificate.
-                                </p>
-                                <p className="text-muted">
-                                    My engineering philosophy bridges the gap between technical complexity and strict global
-                                    standards—ensuring that every digital product I build is not only functional, but
-                                    resilient and defensible by design.
-                                </p>
+                                {profile.about.length > 0 ? (
+                                    profile.about.map((para, idx) => (
+                                        <p key={idx} className={idx === 0 ? "text-ink/90" : "text-muted"}>
+                                            {para}
+                                        </p>
+                                    ))
+                                ) : (
+                                    <>
+                                        <p>
+                                            I am <strong className="text-ink">{profile.name}</strong>, a Software Architect and
+                                            Cybersecurity Governance, Risk, and Compliance (GRC) specialist. I hold a
+                                            First-Class B.Sc. in Computer Science from Afe Babalola University and carry
+                                            certifications including ISC2 Certified in Cybersecurity (CC) and the Google
+                                            Cybersecurity Professional certificate.
+                                        </p>
+                                        <p className="text-muted">
+                                            My engineering philosophy bridges the gap between technical complexity and strict global
+                                            standards—ensuring that every digital product I build is not only functional, but
+                                            resilient and defensible by design.
+                                        </p>
+                                    </>
+                                )}
                             </div>
+
+                            {profile.focusAreas.length > 0 ? (
+                                <div className="mt-6 flex flex-wrap gap-2">
+                                    {profile.focusAreas.map((area) => (
+                                        <span
+                                            key={area}
+                                            className="rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-ink/90"
+                                        >
+                      {area}
+                    </span>
+                                    ))}
+                                </div>
+                            ) : null}
+
+                            {profile.cvDocUrl ? (
+                                <div className="mt-6">
+                                    <a
+                                        href={profile.cvDocUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 font-display text-sm font-semibold text-paper transition-transform hover:scale-[1.02]"
+                                    >
+                                        <span>View / Download CV</span>
+                                    </a>
+                                </div>
+                            ) : null}
                         </div>
 
                         {/* Portrait Showcase */}
@@ -89,7 +125,7 @@ export default async function AboutPage() {
                             <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-2.5 shadow-2xl">
                                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-paper">
                                     <Image
-                                        src="/induction.jpg"
+                                        src={portraitSrc}
                                         alt={profile.name}
                                         fill
                                         priority
@@ -136,9 +172,9 @@ export default async function AboutPage() {
                                             key={pillar.title}
                                             className="rounded-xl border border-line bg-paper/80 p-5 backdrop-blur-sm"
                                         >
-                                            <span className="text-xs font-semibold text-emerald-deep dark:text-emerald-light">
-                                                Pillar {idx + 1}
-                                            </span>
+                      <span className="text-xs font-semibold text-emerald-deep dark:text-emerald-light">
+                        Pillar {idx + 1}
+                      </span>
                                             <h4 className="mt-1 font-display text-base font-bold text-ink">
                                                 {pillar.title}
                                             </h4>
@@ -211,8 +247,8 @@ export default async function AboutPage() {
                                         </p>
                                         {!isBrandLive && (
                                             <span className="rounded-full border border-emerald/30 bg-emerald-soft px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-emerald-deep dark:text-emerald-light">
-                                                Soon
-                                            </span>
+                        Soon
+                      </span>
                                         )}
                                     </div>
                                     <h4 className="mt-2 font-display text-lg font-bold text-ink group-hover:text-emerald-deep dark:group-hover:text-emerald-light">
@@ -223,6 +259,22 @@ export default async function AboutPage() {
                                     </p>
                                 </a>
                             </div>
+
+                            {extraSocials.length > 0 ? (
+                                <div className="mt-6 flex flex-wrap gap-3">
+                                    {extraSocials.map((url) => (
+                                        <a
+                                            key={url}
+                                            href={url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-violet/50"
+                                        >
+                                            {url}
+                                        </a>
+                                    ))}
+                                </div>
+                            ) : null}
                         </Section>
                     </div>
                 </Container>

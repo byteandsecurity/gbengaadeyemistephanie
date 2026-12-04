@@ -81,7 +81,9 @@ function PathPanel({
   const accentText = isSoftware
       ? "text-emerald-deep dark:text-emerald-light"
       : "text-violet-deep dark:text-violet-light";
-  const dotColor = isSoftware ? "bg-emerald dark:bg-emerald-light" : "bg-violet dark:bg-violet-light";
+  const dotColor = isSoftware
+      ? "bg-emerald dark:bg-emerald-light"
+      : "bg-violet dark:bg-violet-light";
 
   return (
       <Link
@@ -96,7 +98,9 @@ function PathPanel({
 
         <div className="relative z-10">
           <div className="mb-6 flex items-center justify-between">
-            <div className={`inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2 ${badgeClasses}`}>
+            <div
+                className={`inline-flex items-center gap-2.5 rounded-xl px-3.5 py-2 ${badgeClasses}`}
+            >
               {isSoftware ? <SoftwareIcon /> : <SecurityIcon />}
               <span className="text-xs font-semibold uppercase tracking-wider">
               {isSoftware ? "Engineering Track" : "Security & GRC Track"}
@@ -106,14 +110,18 @@ function PathPanel({
             <span
                 className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${dotColor}`}
             />
-            <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor}`} />
+            <span
+                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor}`}
+            />
           </span>
           </div>
 
           <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
             {panel.title}
           </h2>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-muted sm:text-lg">{panel.lead}</p>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted sm:text-lg">
+            {panel.lead}
+          </p>
         </div>
 
         <div className="relative z-10">
@@ -123,7 +131,9 @@ function PathPanel({
                     key={line}
                     className="flex items-start gap-2.5 py-3 text-sm leading-snug text-ink/90 sm:text-[0.98rem]"
                 >
-                  <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`} />
+              <span
+                  className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`}
+              />
                   <span>{line}</span>
                 </li>
             ))}
@@ -131,7 +141,9 @@ function PathPanel({
           <div
               className={`mt-6 inline-flex items-center gap-2 font-display text-base font-semibold sm:text-lg ${accentText}`}
           >
-            <span className="underline decoration-2 underline-offset-[6px]">{panel.cta}</span>
+          <span className="underline decoration-2 underline-offset-[6px]">
+            {panel.cta}
+          </span>
             <ArrowRightIcon />
           </div>
         </div>
@@ -145,6 +157,8 @@ export default async function HomePage() {
     getCredentials("home"),
     getRecognition(),
   ]);
+
+  const portraitSrc = profile.avatarUrl || "/induction.jpg";
 
   return (
       <div className="bg-paper text-ink transition-colors duration-300">
@@ -191,7 +205,7 @@ export default async function HomePage() {
               <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-2.5 shadow-2xl">
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-paper">
                   <Image
-                      src="/induction.jpg"
+                      src={portraitSrc}
                       alt={profile.name}
                       fill
                       priority
@@ -201,8 +215,12 @@ export default async function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between rounded-xl border border-white/15 bg-black/75 px-4 py-3 backdrop-blur-md">
                     <div>
-                      <p className="font-display text-sm font-bold text-white">{profile.name}</p>
-                      <p className="text-xs text-slate-300">Software Engineering &amp; GRC</p>
+                      <p className="font-display text-sm font-bold text-white">
+                        {profile.name}
+                      </p>
+                      <p className="text-xs text-slate-300">
+                        Software Engineering &amp; GRC
+                      </p>
                     </div>
                     <span className="relative flex h-2.5 w-2.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-light opacity-75" />
@@ -218,8 +236,16 @@ export default async function HomePage() {
         {/* Two-Track Selection Cards */}
         <Container>
           <div className="flex flex-col gap-5 md:flex-row md:gap-6">
-            <PathPanel href="/software" panel={profile.panels.software} variant="software" />
-            <PathPanel href="/cybersecurity" panel={profile.panels.security} variant="security" />
+            <PathPanel
+                href="/software"
+                panel={profile.panels.software}
+                variant="software"
+            />
+            <PathPanel
+                href="/cybersecurity"
+                panel={profile.panels.security}
+                variant="security"
+            />
           </div>
         </Container>
 
@@ -233,16 +259,32 @@ export default async function HomePage() {
                   Certifications and memberships
                 </h3>
                 <dl className="mt-5 divide-y divide-line border-y border-line">
-                  {credentials.map((c) => (
-                      <div key={c.id} className="group py-4 transition-colors">
-                        <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-emerald-deep dark:group-hover:text-emerald-light sm:text-lg">
-                          {c.name}
-                        </dt>
-                        <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
-                          {c.issuer}. {c.detail}
-                        </dd>
-                      </div>
-                  ))}
+                  {credentials.map((c) => {
+                    const linkHref = c.docUrl || c.verifyUrl || c.url;
+                    return (
+                        <div key={c.id} className="group py-4 transition-colors">
+                          <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-emerald-deep dark:group-hover:text-emerald-light sm:text-lg">
+                            {c.name}
+                          </dt>
+                          <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
+                            {c.issuer}
+                            {c.detail ? `. ${c.detail}` : ""}
+                          </dd>
+                          {linkHref ? (
+                              <dd className="mt-2">
+                                <a
+                                    href={linkHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-deep underline underline-offset-4 hover:opacity-80 dark:text-emerald-light"
+                                >
+                                  <span>{c.docUrl ? "View document" : "Verify credential"}</span>
+                                </a>
+                              </dd>
+                          ) : null}
+                        </div>
+                    );
+                  })}
                 </dl>
               </div>
 
@@ -252,14 +294,31 @@ export default async function HomePage() {
                   Honours
                 </h3>
                 <dl className="mt-5 divide-y divide-line border-y border-line">
-                  {recognition.map((r) => (
-                      <div key={r.id} className="group py-4 transition-colors">
-                        <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-violet-deep dark:group-hover:text-violet-light sm:text-lg">
-                          {r.title}
-                        </dt>
-                        <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">{r.detail}</dd>
-                      </div>
-                  ))}
+                  {recognition.map((r) => {
+                    const linkHref = r.docUrl || r.url || r.externalUrl;
+                    return (
+                        <div key={r.id} className="group py-4 transition-colors">
+                          <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-violet-deep dark:group-hover:text-violet-light sm:text-lg">
+                            {r.title}
+                          </dt>
+                          <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
+                            {r.detail}
+                          </dd>
+                          {linkHref ? (
+                              <dd className="mt-2">
+                                <a
+                                    href={linkHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-violet-deep underline underline-offset-4 hover:opacity-80 dark:text-violet-light"
+                                >
+                                  <span>{r.docUrl ? "View document" : "View details"}</span>
+                                </a>
+                              </dd>
+                          ) : null}
+                        </div>
+                    );
+                  })}
                 </dl>
               </div>
             </div>

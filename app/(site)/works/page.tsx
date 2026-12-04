@@ -1,104 +1,74 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Container, Section } from "@/components/layout";
+import { Container } from "@/components/layout";
+import { WorksExplorer } from "@/components/works-explorer";
+import {
+    getCredentials,
+    getExperience,
+    getGroupedCardsWithItems,
+    getLabs,
+    getProjects,
+    getRecognition,
+    getResearch,
+} from "@/lib/content";
 
-export default function WorksPage() {
-    const projects = [
-        {
-            title: "Didache Milk & Honey",
-            category: "Software Engineering",
-            track: "violet",
-            description: "A Next.js 16.4.3, TypeScript, and Supabase web application featuring QR-code scanning, offline queue syncing, and geofenced attendance check-in deployed on Vercel.",
-            tech: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
-            link: "#",
-        },
-        {
-            title: "AuthorShelf",
-            category: "Software Architecture",
-            track: "violet",
-            description: "A web platform built for authors to manage serial manuscripts, organize chapters, and collect structured beta reader feedback with secure role-based access.",
-            tech: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
-            link: "#",
-        },
-        {
-            title: "Byte & Security Portal",
-            category: "Cybersecurity & GRC",
-            track: "emerald",
-            description: "Internal Zero-Trust security protocols, mandatory Multi-Factor Authentication telemetry, and secure credential workflows for collaborator access control.",
-            tech: ["Next.js", "Sanity CMS", "Zero-Trust", "Ubuntu CLI"],
-            link: "#",
-        },
-    ];
+export const metadata: Metadata = {
+    title: "Works & Portfolio Archive",
+    description:
+        "Browse software engineering projects, cybersecurity lab reports, experience, research summaries, and credentials.",
+};
+
+export default async function WorksPage() {
+    const [projects, labs, experience, research, credentials, recognition, grouped] =
+        await Promise.all([
+            getProjects(),
+            getLabs(),
+            getExperience(),
+            getResearch(),
+            getCredentials(),
+            getRecognition(),
+            getGroupedCardsWithItems(),
+        ]);
 
     return (
-        <div className="bg-paper text-ink py-12 sm:py-20">
+        <div className="bg-paper py-12 text-ink transition-colors duration-300 sm:py-20">
             <Container>
-                {/* Header Breadcrumb */}
                 <div className="mb-8">
-                    <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+                    >
                         <span>← Back to Home</span>
                     </Link>
                 </div>
 
                 <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-emerald">
-                        <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
-                        <span>Selected Projects &amp; Systems</span>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-emerald-deep dark:text-emerald-light">
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald" />
+                        <span>Live Database Archive</span>
                     </div>
 
-                    <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+                    <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
                         Engineering &amp; GRC Works
                     </h1>
                     <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-                        Explore production web applications, secure infrastructure prototypes, and governance frameworks built under the Byte &amp; Security initiative.
+                        Explore projects, hands-on security labs, experience, research summaries, and credentials backed by Neon PostgreSQL.
                     </p>
                 </div>
 
-                {/* Projects Grid */}
-                <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                    {projects.map((project) => {
-                        const isViolet = project.track === "violet";
-                        return (
-                            <div
-                                key={project.title}
-                                className="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 transition-all duration-300 hover:border-violet-light/50 hover:shadow-xl"
-                            >
-                                <div>
-                                    <div className="flex items-center justify-between">
-                    <span
-                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${
-                            isViolet ? "bg-violet-soft text-violet-light" : "bg-emerald-soft text-emerald"
-                        }`}
-                    >
-                      {project.category}
-                    </span>
-                                    </div>
-
-                                    <h3 className="mt-4 text-2xl font-bold transition-colors group-hover:text-violet-light">
-                                        {project.title}
-                                    </h3>
-                                    <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-                                        {project.description}
-                                    </p>
-                                </div>
-
-                                <div className="mt-8">
-                                    <div className="flex flex-wrap gap-1.5 mb-6">
-                                        {project.tech.map((t) => (
-                                            <span key={t} className="rounded-md border border-line bg-paper px-2 py-1 text-xs text-muted">
-                        {t}
-                      </span>
-                                        ))}
-                                    </div>
-
-                                    <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-ink group-hover:underline">
-                    <span>View Project Details</span>
-                    <span>→</span>
-                  </span>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                <WorksExplorer
+                    projects={projects}
+                    labs={labs}
+                    experience={experience}
+                    research={research}
+                    credentials={credentials}
+                    recognition={recognition}
+                    experienceCards={grouped.experienceCards}
+                    labProjectCards={grouped.labProjectCards}
+                    researchCards={grouped.researchCards}
+                    credentialCards={grouped.credentialCards}
+                    recognitionCards={grouped.recognitionCards}
+                />
             </Container>
         </div>
     );

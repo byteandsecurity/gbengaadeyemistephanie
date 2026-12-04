@@ -1,21 +1,21 @@
 // Field definitions drive both the edit forms and the validation of what is saved.
-// This file is plain data and logic, so it can be used from server and client code.
+// Plain data and logic so it can be used from server and client code.
 
 import { z } from "zod";
 
 export type Field =
-  | { name: string; label: string; type: "text"; required?: boolean; max?: number; help?: string }
-  | { name: string; label: string; type: "url"; required?: boolean; help?: string }
-  | { name: string; label: string; type: "textarea"; required?: boolean; max?: number; rows?: number; help?: string }
-  /** One item per line */
-  | { name: string; label: string; type: "lines"; required?: boolean; rows?: number; help?: string }
-  /** One paragraph per blank-line-separated block */
-  | { name: string; label: string; type: "paragraphs"; required?: boolean; rows?: number; help?: string }
-  /** Short items separated by commas */
-  | { name: string; label: string; type: "commas"; required?: boolean; help?: string }
-  | { name: string; label: string; type: "number"; required?: boolean; help?: string }
-  | { name: string; label: string; type: "select"; options: string[]; required?: boolean; help?: string }
-  | { name: string; label: string; type: "checkboxes"; options: string[]; required?: boolean; help?: string };
+    | { name: string; label: string; type: "text"; required?: boolean; max?: number; help?: string }
+    | { name: string; label: string; type: "url"; required?: boolean; help?: string }
+    | { name: string; label: string; type: "textarea"; required?: boolean; max?: number; rows?: number; help?: string }
+    /** One item per line */
+    | { name: string; label: string; type: "lines"; required?: boolean; rows?: number; help?: string }
+    /** One paragraph per blank-line-separated block */
+    | { name: string; label: string; type: "paragraphs"; required?: boolean; rows?: number; help?: string }
+    /** Short items separated by commas */
+    | { name: string; label: string; type: "commas"; required?: boolean; help?: string }
+    | { name: string; label: string; type: "number"; required?: boolean; help?: string }
+    | { name: string; label: string; type: "select"; options: string[]; required?: boolean; help?: string }
+    | { name: string; label: string; type: "checkboxes"; options: string[]; required?: boolean; help?: string };
 
 /** Fields every list-based collection has. */
 export const bookkeepingFields: Field[] = [
@@ -33,9 +33,9 @@ export type ParsedValues = Record<string, string | number | string[] | null>;
 
 function splitList(raw: string, separator: RegExp): string[] {
   return raw
-    .split(separator)
-    .map((s) => s.trim())
-    .filter(Boolean);
+      .split(separator)
+      .map((s) => s.trim())
+      .filter(Boolean);
 }
 
 /** Turns a stored value into the text shown in the form. */
@@ -43,13 +43,13 @@ export function toFormValue(field: Field, stored: unknown): string | string[] {
   if (stored === null || stored === undefined) return field.type === "checkboxes" ? [] : "";
   switch (field.type) {
     case "lines":
-      return (stored as string[]).join("\n");
+      return Array.isArray(stored) ? (stored as string[]).join("\n") : String(stored);
     case "paragraphs":
-      return (stored as string[]).join("\n\n");
+      return Array.isArray(stored) ? (stored as string[]).join("\n\n") : String(stored);
     case "commas":
-      return (stored as string[]).join(", ");
+      return Array.isArray(stored) ? (stored as string[]).join(", ") : String(stored);
     case "checkboxes":
-      return stored as string[];
+      return Array.isArray(stored) ? (stored as string[]) : [];
     default:
       return String(stored);
   }
@@ -59,7 +59,10 @@ export function toFormValue(field: Field, stored: unknown): string | string[] {
 export function readForm(formData: FormData, fields: Field[]): FormValues {
   const out: FormValues = {};
   for (const f of fields) {
-    out[f.name] = f.type === "checkboxes" ? formData.getAll(f.name).map(String) : String(formData.get(f.name) ?? "");
+    out[f.name] =
+        f.type === "checkboxes"
+            ? formData.getAll(f.name).map(String)
+            : String(formData.get(f.name) ?? "");
   }
   return out;
 }
@@ -68,8 +71,8 @@ const SHORT = 300;
 const LONG = 4000;
 
 export function validate(
-  fields: Field[],
-  raw: FormValues,
+    fields: Field[],
+    raw: FormValues,
 ): { ok: true; values: ParsedValues } | { ok: false; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
   const values: ParsedValues = {};
@@ -96,8 +99,11 @@ export function validate(
         if (!text) {
           if (f.required) fail("This is required.");
           values[f.name] = f.required ? "" : null;
-        } else if (!z.url({ protocol: /^https?$/ }).safeParse(text).success) fail("Enter a full link starting with https://");
-        else values[f.name] = text;
+        } else if (!z.url({ protocol: /^https?$/ }).safeParse(text).success) {
+          fail("Enter a full link starting with https://");
+        } else {
+          values[f.name] = text;
+        }
         break;
       }
       case "number": {
@@ -124,10 +130,16 @@ export function validate(
       case "paragraphs":
       case "commas": {
         const normalised = text.replace(/\r\n/g, "\n");
-        const items = splitList(normalised, f.type === "lines" ? /\n+/ : f.type === "paragraphs" ? /\n{2,}/ : /,/);
+        const items = splitList(
+            normalised,
+            f.type === "lines" ? /\n+/ : f.type === "paragraphs" ? /\n{2,}/ : /,/,
+        );
         if (items.length === 0 && f.required) fail("Add at least one.");
-        else if (items.some((i) => i.length > LONG)) fail(`Each item must be under ${LONG} characters.`);
-        else values[f.name] = items;
+        else if (items.some((i) => i.length > LONG)) {
+          fail(`Each item must be under ${LONG} characters.`);
+        } else {
+          values[f.name] = items;
+        }
         break;
       }
     }

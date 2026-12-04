@@ -61,7 +61,7 @@ export const securityExperience: Experience[] = [
     org: "Ubuntu Bridge Initiative (UBI)",
     period: "June to August 2026",
     summary:
-      "Advanced to Stage 7 (Architecture) among the top 12 candidates in Cohort 1. Finished in good standing because of the cohort's capacity limits at the advance boundary, and received an automatic Returning-Candidate exemption for future cohorts.",
+        "Advanced to Stage 7 (Architecture) among the top 12 candidates in Cohort 1. Finished in good standing because of the cohort's capacity limits at the advance boundary, and received an automatic Returning-Candidate exemption for future cohorts.",
     bullets: [],
     page: "security",
   },
