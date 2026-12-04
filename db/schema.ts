@@ -97,14 +97,21 @@ export const experience = pgTable(
 
 /** Software projects. */
 export const projects = pgTable("projects", {
-  id: text("id").primaryKey(),
-  title: text("title").notNull(),
-  status: text("status").notNull(),
-  period: text("period"),
-  stack: textArray("stack"),
-  description: text("description").notNull(),
-  highlights: textArray("highlights"),
-  ...bookkeeping,
+    id: text("id").primaryKey(),
+    slug: text("slug").unique(),
+    title: text("title").notNull(),
+    tier: text("tier").notNull().default("featured"), // "featured" | "early"
+    track: text("track").notNull().default("software"), // "software" | "cybersecurity" | "both"
+    status: text("status").notNull(),
+    period: text("period"),
+    tagline: text("tagline"),
+    stack: textArray("stack"),
+    description: text("description").notNull(),
+    highlights: textArray("highlights"),
+    liveUrl: text("live_url"),
+    repoUrl: text("repo_url"),
+    docUrl: text("doc_url"),
+    ...bookkeeping,
 });
 
 /** Research summaries. `pages` is software and/or security. */

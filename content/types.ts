@@ -3,6 +3,8 @@
 // planned admin side can read and write the same shapes without changing pages.
 
 export type Status = "Completed" | "In progress" | "Pre-launch";
+export type ProjectTier = "featured" | "early";
+export type ProjectTrack = "software" | "cybersecurity" | "both";
 
 export interface Profile {
   name: string;
@@ -57,12 +59,19 @@ export interface Experience {
 
 export interface Project {
   id: string;
+  slug?: string;
   title: string;
+  tier?: ProjectTier;
+  track?: ProjectTrack;
   status: Status;
   period?: string;
+  tagline?: string;
   stack: string[];
   description: string;
   highlights: string[];
+  liveUrl?: string | null;
+  repoUrl?: string | null;
+  docUrl?: string | null;
 }
 
 export interface Research {

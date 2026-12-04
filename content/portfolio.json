@@ -1,0 +1,433 @@
+[
+  {
+    "slug": "didache",
+    "title": "Didache: Milk & Honey",
+    "tier": "featured",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Offline-resilient PWA check-in and member intelligence portal with timed QR codes, 100m geofencing, and multi-tier attendance rollups.",
+    "summary": "Built with Next.js (App Router), TypeScript, Tailwind CSS v4, and Supabase, Didache handles low-connectivity venue check-ins using IndexedDB and LocalStorage queueing with automatic background sync. It enforces 100-meter geofence checks and timed QR session validation alongside dedicated member, visitor, and multi-tier executive analytics workflows.",
+    "highlights": [
+      "Offline-first check-in and onboarding queue powered by IndexedDB, LocalStorage, and background sync",
+      "Dynamic QR session validation paired with a 100-meter venue geofence check",
+      "Separate member, first-time/returning visitor, and admin roster/QR management portals",
+      "Multi-tier analytics engine covering daily services, monthly trends, Q1-Q4 quarters, and annual YoY rollups",
+      "Modular Next.js App Router and PWA architecture designed for cloning across ministries or venues"
+    ],
+    "stack": [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Supabase",
+      "IndexedDB",
+      "LocalStorage",
+      "PWA",
+      "Lucide React"
+    ],
+    "liveUrl": "https://didache-portal.vercel.app/",
+    "repoUrl": "https://github.com/byteandsecurity/Didache",
+    "docUrl": null
+  },
+  {
+    "slug": "authorshelf",
+    "title": "AuthorShelf",
+    "tier": "featured",
+    "track": "both",
+    "status": "in-progress",
+    "tagline": "Security-hardened serial fiction authoring and publishing PWA unifying drafting, controlled beta testing, and direct reader analytics.",
+    "summary": "Built with Next.js 16 (App Router) and Supabase PostgreSQL, AuthorShelf gives independent authors a single workspace to draft, beta-test, and publish serialized novels without algorithm lock-in. Its architecture enforces server-side session verification, PostgreSQL Row-Level Security, and auth callback sanitization inside a distraction-free editorial interface.",
+    "highlights": [
+      "Server-side route protection via supabase.auth.getUser() and open-redirect sanitization in auth callbacks",
+      "PostgreSQL Row-Level Security (RLS) enforcing strict multi-tenant isolation across books and chapters",
+      "Next.js 16 React Server Components paired with client islands for instant status filters, Grid/List views, and 20-item pagination",
+      "Zero-friction draft initialization that decouples writing from cover/banner uploads until pre-publish checks",
+      "Phased roadmap expanding into scoped beta invite tokens, inline feedback triage, and cover/banner A/B voting"
+    ],
+    "stack": [
+      "Next.js 16",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "PostgreSQL",
+      "PWA",
+      "Lucide React"
+    ],
+    "liveUrl": "https://authorshelf.vercel.app/",
+    "repoUrl": null,
+    "docUrl": null
+  },
+  {
+    "slug": "multimodal-biometric-voting-system",
+    "title": "Multimodal Biometric Voting System",
+    "tier": "featured",
+    "track": "both",
+    "status": "in-progress",
+    "tagline": "Mobile biometric voting prototype using fingerprint minutiae matching and SHA-512 photo-ID hashing, queued for a planned rebuild.",
+    "summary": "Developed as a B.Sc. Computer Science capstone project in Java for Android, this system combines fingerprint minutiae extraction and threshold matching with Base64 encoding and SHA-512 hashing of photo IDs over an H2 in-memory database. Evaluation achieved 90% fingerprint accuracy and 80% combined system accuracy while setting the baseline for a planned rebuild.",
+    "highlights": [
+      "Implemented fingerprint pre-processing, Zhang-Suen thinning, and Crossing Number minutiae extraction with threshold-based template matching",
+      "Applied Base64 encoding and SHA-512 cryptographic hashing to photo-ID records for layered verification",
+      "Built with Java, Android SDK, SecuGen SDK, and an H2 in-memory database with registration and access-denial workflows",
+      "Evaluated across fingerprint, hashing, and combined metrics (80% combined accuracy, 72% TPR, 20% FPR) plus user perception scores",
+      "Preserved as a foundational capstone milestone ahead of a planned rebuild"
+    ],
+    "stack": [
+      "Java",
+      "Android SDK",
+      "SecuGen SDK",
+      "H2 Database",
+      "SHA-512",
+      "Base64"
+    ],
+    "liveUrl": null,
+    "repoUrl": null,
+    "docUrl": null
+  },
+  {
+    "slug": "church-website-admin-cms",
+    "title": "Church Website & Admin CMS",
+    "tier": "featured",
+    "track": "software",
+    "status": "in-progress",
+    "tagline": "Full-stack church portal and RBAC admin CMS with recurring schedule rules, convention takeovers, and 30-day soft-delete recovery.",
+    "summary": "Built with Next.js (App Router), TypeScript, Tailwind CSS, Supabase, and UploadThing, this platform connects a public congregation portal with a three-tier role-based admin CMS. It manages recurring, single-day, and multi-day schedules, monthly themes, convention takeover modes, sermons, and media galleries with a 30-day soft-delete retention and pg_cron purge pipeline.",
+    "highlights": [
+      "Three-tier role-based access control separating viewer, admin, and super-admin workflows",
+      "Scheduling engine supporting weekly/monthly recurring rules, single-day events, and paginated multi-day conferences",
+      "Dynamic monthly themes, schedule notices, and convention/congress takeover modes that transform the public layout",
+      "30-day soft-delete trash retention with countdown alert badges, admin restore, and automated pg_cron PostgreSQL cleanup",
+      "Mobile-first responsive admin and public UI integrated with UploadThing media uploads"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "PostgreSQL",
+      "pg_cron",
+      "UploadThing",
+      "Lucide React"
+    ],
+    "liveUrl": "https://rccg-milk-and-honey.vercel.app/",
+    "repoUrl": "https://github.com/byteandsecurity/Milk-and-Honey",
+    "docUrl": null
+  },
+  {
+    "slug": "vendor-risk-decision-verification-engine",
+    "title": "Vendor Risk Decision & Verification Engine",
+    "tier": "featured",
+    "track": "cybersecurity",
+    "status": "completed",
+    "tagline": "Python vendor risk verification engine using JSON Schema validation, contradiction mapping, and Pytest-enforced compliance verdicts.",
+    "summary": "Built with Python, JSON Schema, and Pytest, the Vendor Risk Decision & Verification Engine reconciles vendor claims and technical telemetry against SOC 2 exceptions and DPA terms to produce structured evidence verdicts. It pairs automated verification scripts with GRC artifacts covering contradiction analysis, risk scoring, contract redlines, continuity records, and continuous monitoring.",
+    "highlights": [
+      "Validates vendor telemetry and output verdicts against strict JSON schemas",
+      "Cross-checks vendor SIG claims, telemetry observations, and SOC 2/DPA terms to map contradictions and score risks",
+      "Enforces verification rules through vendor-verifier/engine.py and an automated Pytest suite",
+      "Maintains auditable GRC artifacts including evidence-index.csv, contradiction-matrix.csv, vendor-risk-register.csv, contract-redlines.md, continuity-record.md, monitoring-plan.yaml, and integrity-attestation.md",
+      "Provides a deterministic CLI reproduction workflow for generating verdicts and running tests"
+    ],
+    "stack": [
+      "Python",
+      "JSON Schema",
+      "Pytest",
+      "ReportLab",
+      "JSON",
+      "YAML",
+      "GraphML"
+    ],
+    "liveUrl": null,
+    "repoUrl": "https://github.com/Stephani-e/Vendor-Risk-Decision--Verification-Engine",
+    "docUrl": null
+  },
+  {
+    "slug": "policy-as-code-governance",
+    "title": "Policy-as-Code Governance Engine",
+    "tier": "featured",
+    "track": "cybersecurity",
+    "status": "completed",
+    "tagline": "Fail-closed OPA and Rego compliance engine for identity, storage, and endpoint controls with automated Pytest and CI/CD bundle checks.",
+    "summary": "Powered by Open Policy Agent (OPA), Rego, JSON Schema, Pytest, and GitHub Actions, this engine evaluates infrastructure states against fail-closed controls for privileged identity, restricted storage, and managed endpoints. It includes 18 test fixtures, OPA v0-compatible bundle compilation, NIST CSF 2.0 and ISO 27001 mappings, SHA-256 integrity manifests, and formal gap/decision documentation.",
+    "highlights": [
+      "Enforces NF.IDENTITY.PRIVILEGED_ASSURANCE rules for MFA strength, service account ownership, and credential staleness",
+      "Enforces NF.STORAGE.RESTRICTED_PROTECTION rules against public exposure, unencrypted storage, and missing audit logs",
+      "Enforces NF.ENDPOINT.MANAGED_HEALTH checks for unmanaged endpoints, disk encryption, EDR health, and stale agents",
+      "Validates 18 test fixtures (P-OPA-01 to P-OPA-18) via Pytest and compiles bundles with opa build --v0-compatible -b policy-bundle/",
+      "Includes NIST CSF 2.0 and ISO 27001 mappings, manifest.sha256, decision-log.md, policy-gap-report.pdf, and GitHub Actions CI"
+    ],
+    "stack": [
+      "Open Policy Agent (OPA)",
+      "Rego",
+      "Python",
+      "Pytest",
+      "JSON Schema",
+      "GitHub Actions",
+      "YAML",
+      "JSON"
+    ],
+    "liveUrl": null,
+    "repoUrl": "https://github.com/Stephani-e/policy-as-code-governance",
+    "docUrl": null
+  },
+  {
+    "slug": "iso-27001-evidence-audit",
+    "title": "ISO/IEC 27001 Evidence Audit & Compliance Engine",
+    "tier": "featured",
+    "track": "cybersecurity",
+    "status": "completed",
+    "tagline": "Automated ISO/IEC 27001 evidence validation, seeded PRNG audit sampling, and nonconformity reporting engine.",
+    "summary": "Built in Python with Pandas, Pytest, ReportLab, and JSON Schema, this engine automates ISO/IEC 27001 evidence integrity checks, deterministic population sampling, and compliance verdict generation across 24 test fixtures. It produces structured JSON verdicts alongside an audit test sheet, 18-item nonconformity register, prior-findings tracker, internal audit report, and management letter.",
+    "highlights": [
+      "Ingests evidence indexes, validates JSON schemas, and flags stale or invalid artifacts via collector.py",
+      "Executes deterministic PRNG population sampling seeded by audit markers into sample-manifest.csv",
+      "Generates structured compliance verdicts and control test sheets across 24 automated public fixtures",
+      "Classifies 18 nonconformities and tracks prior audit cycle remediation retests",
+      "Produces formal internal-audit-report.pdf, management-letter.pdf, and hash-verified build manifests"
+    ],
+    "stack": [
+      "Python",
+      "Pandas",
+      "Pytest",
+      "ReportLab",
+      "JSON Schema",
+      "CSV",
+      "JSON"
+    ],
+    "liveUrl": null,
+    "repoUrl": "https://github.com/Stephani-e/Evidence-Audit",
+    "docUrl": null
+  },
+  {
+    "slug": "movie-discovery-mobile-app",
+    "title": "Mobile Movie App",
+    "tier": "featured",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Cross-platform Expo and React Native movie discovery app with Google OAuth2, Appwrite live updates, and custom popularity ranking.",
+    "summary": "Built with Expo, React Native, TypeScript, NativeWind, and Appwrite, Mobile Movie App offers keyword movie search, watchlists, collections, watch history tracking, and real-time notifications. It combines Google OAuth2 authentication with a custom popularity algorithm that ranks trending movies from user interactions.",
+    "highlights": [
+      "Built cross-platform mobile UI with Expo, React Native, TypeScript, and NativeWind",
+      "Integrated Google OAuth2 authentication and Appwrite for real-time notifications and backend data",
+      "Implemented a custom popularity algorithm that ranks trending movies based on user interactions",
+      "Supports instant search, favorites, custom collections, watchlists, and watch history tracking",
+      "Includes Google Drive demo and screen capture links across core user flows"
+    ],
+    "stack": [
+      "Expo",
+      "React Native",
+      "TypeScript",
+      "NativeWind",
+      "Tailwind CSS",
+      "Appwrite",
+      "Google OAuth2"
+    ],
+    "liveUrl": "https://drive.google.com/drive/folders/17z3g1lDNyz5pr_UQAevW5ssOC1-s4SD-?usp=drive_link",
+    "repoUrl": "https://github.com/Stephani-e/Movie-App",
+    "docUrl": null
+  },
+  {
+    "slug": "location-aware-food-delivery-app",
+    "title": "Location-Aware Food Delivery App",
+    "tier": "featured",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Cross-platform Expo and React Native food ordering app with Google auth, Zustand state, Sentry monitoring, and Appwrite storage.",
+    "summary": "Built with Expo, React Native, TypeScript, NativeWind, Zustand, Sentry, and Appwrite, this mobile food delivery app covers promotional browsing, category and keyword search, product details, cart totals, and profile settings. It uses Appwrite for authentication, data, and food asset storage alongside Zustand state management and Sentry error tracking.",
+    "highlights": [
+      "Built cross-platform mobile UI with Expo, React Native, TypeScript, and NativeWind",
+      "Integrated Google authentication and Appwrite for database operations and food media storage",
+      "Managed client state with Zustand and monitored runtime errors and performance with Sentry",
+      "Implemented home offers, category/keyword search, food details, cart totals, and user profile flows"
+    ],
+    "stack": [
+      "Expo",
+      "React Native",
+      "TypeScript",
+      "NativeWind",
+      "Tailwind CSS",
+      "Zustand",
+      "Sentry",
+      "Appwrite"
+    ],
+    "liveUrl": null,
+    "repoUrl": "https://github.com/Stephani-e/Food-Delivery-App",
+    "docUrl": null
+  },
+  {
+    "slug": "campaign-landing-page-social-blueprint",
+    "title": "Campaign Landing Page & Interactive Social Blueprint",
+    "tier": "featured",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Responsive Next.js campaign landing page and digital manifesto spotlighting extrovert, introvert, and ambivert social pillars.",
+    "summary": "Built with Next.js and Tailwind CSS, this campaign web application presents Amadedon Success's Social Blueprint agenda as an interactive, scannable experience for student voters. It pairs mobile-first responsiveness with an alternating Z-pattern layout highlighting campaign pillars for extroverts, introverts, and ambiverts.",
+    "highlights": [
+      "Transforms a Social Director campaign agenda into scannable, mobile-friendly manifesto sections",
+      "Uses an alternating Z-pattern layout to highlight pillars tailored to extroverts, introverts, and ambiverts",
+      "Built with Next.js and Tailwind CSS for responsive viewing across mobile, tablet, and desktop",
+      "Deployed live on Vercel with full source available on GitHub"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Vercel"
+    ],
+    "liveUrl": "https://amadedon-success-for-social-director.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/Amadedon-Success-For-Social-Director",
+    "docUrl": null
+  },
+  {
+    "slug": "daily-planner-react-todo-app",
+    "title": "Daily Planner & React To-Do App",
+    "tier": "early",
+    "track": "software",
+    "status": "completed",
+    "tagline": "React task app with low/medium/high priority badges, due dates, live task counters, and optional localStorage persistence.",
+    "summary": "Built with React functional components, hooks, and custom CSS, this app supports creating validated tasks with titles, details, due dates, and low, medium, or high priority levels. It includes custom completion checkboxes, individual task deletion, live total/completed/incomplete counts, and a dark red-accented interface with an optional localStorage persistence pattern.",
+    "highlights": [
+      "Creates and validates tasks with title, details, due date, and low/medium/high priority badges",
+      "Tracks live totals across total, completed, and incomplete tasks with custom completion checkboxes and item deletion",
+      "Implements optional localStorage persistence using a React useEffect hook pattern",
+      "Styled with custom CSS in a dark red-accent theme across modular React components"
+    ],
+    "stack": [
+      "React",
+      "JavaScript",
+      "CSS3",
+      "LocalStorage"
+    ],
+    "liveUrl": "https://to-do-list-sga.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/ToDo-List",
+    "docUrl": null
+  },
+  {
+    "slug": "interactive-quiz-app",
+    "title": "Interactive Quiz App",
+    "tier": "early",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Interactive React multiple-choice quiz app with real-time scoring, answer corrections, anytime restarts, and an animated end screen.",
+    "summary": "Built with React, HTML5, and custom CSS3 without external UI libraries, this app tests users with multiple-choice questions while tracking scores in real time. It includes anytime quiz restarts, post-completion corrections, and an animated end screen backed by a modular questions data file.",
+    "highlights": [
+      "Delivers multiple-choice general knowledge questions with real-time score tracking",
+      "Provides anytime quiz restarts, post-quiz answer corrections, and an animated end screen",
+      "Separates question data (src/questions.js) from quiz state and UI logic (src/App.jsx)",
+      "Styled with custom CSS3 without UI frameworks and deployed on Vercel"
+    ],
+    "stack": [
+      "React",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Vercel"
+    ],
+    "liveUrl": "https://quiz-app-sga.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/Quiz-App",
+    "docUrl": null
+  },
+  {
+    "slug": "temperature-control-app",
+    "title": "Temperature Control App",
+    "tier": "early",
+    "track": "software",
+    "status": "completed",
+    "tagline": "React temperature widget using a 14°C threshold to toggle cold blue and hot red UI states.",
+    "summary": "Built with React, ES6+ JavaScript, and CSS, Temperature Control App dynamically updates a displayed temperature via increment and decrement buttons. It applies CSS temperature classes around a 14°C threshold—rendering blue for 14°C and below and red above 14°C—inside a responsive interface.",
+    "highlights": [
+      "Increases and decreases temperature dynamically through button controls",
+      "Toggles blue (14°C and below) and red (above 14°C) CSS states based on temperature thresholds",
+      "Built with React, JavaScript (ES6+), and CSS in a responsive layout",
+      "Deployed live on Vercel with source code on GitHub"
+    ],
+    "stack": [
+      "React",
+      "JavaScript",
+      "CSS3",
+      "Vercel"
+    ],
+    "liveUrl": "https://temperature-control-app-sga.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/Temperature-Control-App",
+    "docUrl": null
+  },
+  {
+    "slug": "basic-registration-form",
+    "title": "Basic Registration Form",
+    "tier": "early",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Responsive React registration form with controlled useState inputs, real-time validation errors, and submission confirmation.",
+    "summary": "Built with React, ES6+ JavaScript, HTML, and CSS, Basic Form App captures First Name, Last Name, Email, Phone Number, and Password using controlled inputs managed with useState. It provides real-time validation error messages and displays a success message upon complete submission.",
+    "highlights": [
+      "Manages First Name, Last Name, Email, Phone Number, and Password fields with controlled useState hooks",
+      "Provides real-time validation with error messages and a success message on complete submission",
+      "Styled with clean, responsive HTML and CSS with optional support for external styling libraries",
+      "Deployed live on Vercel with source code on GitHub"
+    ],
+    "stack": [
+      "React",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Vercel"
+    ],
+    "liveUrl": "https://basic-form-sga.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/Basic-Form",
+    "docUrl": null
+  },
+  {
+    "slug": "responsive-navbar-component",
+    "title": "Responsive Navbar Component",
+    "tier": "early",
+    "track": "software",
+    "status": "completed",
+    "tagline": "Responsive React class-component navbar with a glassy dark theme, mobile menu toggle, FontAwesome icons, and reusable button.",
+    "summary": "Built with React class components, FontAwesome icons, and custom CSS without external UI libraries, this project delivers a responsive navigation bar with a glassy dark theme and animated mobile menu. It separates NavBar.jsx, NavBar.css, and MenuItems.js alongside a reusable Button component for multi-page reuse.",
+    "highlights": [
+      "Delivers responsive desktop and mobile navigation with an animated mobile menu toggle",
+      "Integrates FontAwesome solid and brand icons with custom NavBar.css and Button.css styling",
+      "Structures NavBar.jsx, MenuItems.js, and a reusable Button component for cross-page reuse",
+      "Deployed live on Vercel with source code on GitHub"
+    ],
+    "stack": [
+      "React",
+      "JavaScript",
+      "FontAwesome",
+      "CSS3",
+      "Vercel"
+    ],
+    "liveUrl": "https://navigation-bar-sga.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/Navigation-Bar",
+    "docUrl": null
+  },
+  {
+    "slug": "portfolio-v1-react-appwrite",
+    "title": "Portfolio v1 (React & Appwrite)",
+    "tier": "early",
+    "track": "software",
+    "status": "completed",
+    "tagline": "First-generation React and Vite portfolio with saved light/dark theming, Radix UI primitives, and Appwrite-backed project/skill filtering.",
+    "summary": "Built with React, Vite, Tailwind CSS, Radix UI, Lucide Icons, and Appwrite, this initial portfolio version presents projects, skills, and experience with responsive navigation and saved light/dark theme transitions. It supported category-filtered skills and projects through Appwrite, though the original Appwrite database was later deleted.",
+    "highlights": [
+      "Implemented saved light/dark theme transitions, responsive navigation, and animated hero, about, and background UI sections",
+      "Integrated Appwrite for category-filtered skills with progress bars and category-filtered projects with media, tags, and links",
+      "Used React, Vite, Tailwind CSS, Radix UI primitives, Lucide Icons, and a custom toast hook across modular pages and components",
+      "Deployed on Vercel with source on GitHub, while noting that the original Appwrite database was subsequently deleted"
+    ],
+    "stack": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Appwrite",
+      "Radix UI",
+      "Lucide React",
+      "JavaScript",
+      "Vercel"
+    ],
+    "liveUrl": "https://my-portfolio-phanie.vercel.app/",
+    "repoUrl": "https://github.com/Stephani-e/My-Portfolio",
+    "docUrl": null
+  }
+]
