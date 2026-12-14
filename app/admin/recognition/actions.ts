@@ -13,6 +13,8 @@ export interface RecognitionActionResult {
     nonce: number;
 }
 
+export type TrackValue = "none" | "both" | "software" | "cybersecurity";
+
 function slugify(input: string): string {
     return (
         input
@@ -27,9 +29,27 @@ function slugify(input: string): string {
 function splitLines(raw: FormDataEntryValue | null): string[] {
     if (typeof raw !== "string") return [];
     return raw
-        .split(/\r?\n/)
+        .split(/\r?\n|,/)
         .map((line) => line.trim())
         .filter(Boolean);
+}
+
+function parseTrack(
+    raw: FormDataEntryValue | null,
+    fallback: TrackValue = "both",
+): TrackValue {
+    if (typeof raw === "string") {
+        const cleaned = raw.trim().toLowerCase();
+        if (
+            cleaned === "none" ||
+            cleaned === "both" ||
+            cleaned === "software" ||
+            cleaned === "cybersecurity"
+        ) {
+            return cleaned;
+        }
+    }
+    return fallback;
 }
 
 function optionalText(raw: FormDataEntryValue | null): string | null {
@@ -42,6 +62,10 @@ function refreshRecognitionViews() {
     revalidatePath("/", "layout");
     revalidatePath("/admin", "layout");
     revalidatePath("/admin/recognition");
+    revalidatePath("/admin/c/recognition");
+    revalidatePath("/software");
+    revalidatePath("/cybersecurity");
+    revalidatePath("/works");
 }
 
 async function uniqueCardId(base: string): Promise<string> {
@@ -87,6 +111,7 @@ export async function createRecognitionCard(
     const slug = slugify(name);
     const id = await uniqueCardId(slug);
     const isLive = targetState === "live";
+    const track = parseTrack(formData.get("track"), "both");
 
     const [existingLive] = await db
         .select({ pos: t.parentCards.position })
@@ -102,6 +127,7 @@ export async function createRecognitionCard(
         domain: "recognition",
         slug,
         name,
+        track,
         category: optionalText(formData.get("category")),
         context: optionalText(formData.get("context")),
         region: optionalText(formData.get("region")),
@@ -120,13 +146,13 @@ export async function createRecognitionCard(
         session.user.email ?? "admin",
         "recognition.card.create",
         `recognition/${id}`,
-        `created in ${targetState}`,
+        `created in ${targetState} (${track})`,
     );
     refreshRecognitionViews();
 
     return {
         ok: true,
-        message: `Created "${name}" in ${isLive ? "Live" : "Archive"}.`,
+        message: `Created "${name}" in ${isLive ? "Live" : "Archive"} (track: ${track}).`,
         nonce: Date.now(),
     };
 }
@@ -153,11 +179,14 @@ export async function updateRecognitionCard(
     }
 
     const now = new Date();
+    const track = parseTrack(formData.get("track"), parseTrack(existing.track, "both"));
+
     await db
         .update(t.parentCards)
         .set({
             name,
-            slug: slugify(name),
+            slug: existing.slug || slugify(name),
+            track,
             category: optionalText(formData.get("category")),
             context: optionalText(formData.get("context")),
             region: optionalText(formData.get("region")),
@@ -170,7 +199,6 @@ export async function updateRecognitionCard(
         })
         .where(eq(t.parentCards.id, cardId));
 
-    // Keep denormalized lastCardName synced on child items when card name changes
     if (existing.name !== name) {
         await db
             .update(t.recognitionItems)
@@ -181,7 +209,7 @@ export async function updateRecognitionCard(
     await audit(session.user.email ?? "admin", "recognition.card.update", `recognition/${cardId}`);
     refreshRecognitionViews();
 
-    return { ok: true, message: `Updated "${name}".`, nonce: Date.now() };
+    return { ok: true, message: `Updated "${name}" (track: ${track}).`, nonce: Date.now() };
 }
 
 export async function setRecognitionCardState(
@@ -215,7 +243,6 @@ export async function permanentlyDeleteRecognitionCard(cardId: string): Promise<
     const session = await requireAdmin();
     const db = getDb();
 
-    // Record card name on items before delete sets cardId = null via FK
     const [card] = await db
         .select({ name: t.parentCards.name })
         .from(t.parentCards)
@@ -264,6 +291,11 @@ export async function createRecognitionItem(
     const id = await uniqueItemId(slugify(title));
     const published = formData.get("published") === "on";
     const itemState = card.lifecycleState === "deleted" ? "deleted" : card.lifecycleState;
+    const parentTrack = parseTrack(card.track, "both");
+    const track = parseTrack(formData.get("track"), parentTrack);
+    const additionalDocs = splitLines(
+        formData.get("additionalDocsText") ?? formData.get("additionalDocs"),
+    );
 
     await db.insert(t.recognitionItems).values({
         id,
@@ -271,12 +303,14 @@ export async function createRecognitionItem(
         lastCardName: card.name,
         title,
         issuer: optionalText(formData.get("issuer")) ?? card.name,
+        track,
         year: optionalText(formData.get("year")),
         recognitionType: optionalText(formData.get("recognitionType")),
         description: optionalText(formData.get("description")),
         imageUrl: optionalText(formData.get("imageUrl")),
         url: optionalText(formData.get("url")),
         docUrl: optionalText(formData.get("docUrl")),
+        additionalDocs,
         externalUrl: optionalText(formData.get("externalUrl")),
         featured: formData.get("featured") === "on",
         lifecycleState: itemState,
@@ -291,7 +325,7 @@ export async function createRecognitionItem(
     );
     refreshRecognitionViews();
 
-    return { ok: true, message: `Added "${title}" to ${card.name}.`, nonce: Date.now() };
+    return { ok: true, message: `Added "${title}" to ${card.name} (track: ${track}).`, nonce: Date.now() };
 }
 
 export async function updateRecognitionItem(
@@ -315,17 +349,24 @@ export async function updateRecognitionItem(
         return { ok: false, message: "Recognition item not found.", nonce: Date.now() };
     }
 
+    const track = parseTrack(formData.get("track"), parseTrack(existing.track, "both"));
+    const additionalDocs = splitLines(
+        formData.get("additionalDocsText") ?? formData.get("additionalDocs"),
+    );
+
     await db
         .update(t.recognitionItems)
         .set({
             title,
             issuer: optionalText(formData.get("issuer")),
+            track,
             year: optionalText(formData.get("year")),
             recognitionType: optionalText(formData.get("recognitionType")),
             description: optionalText(formData.get("description")),
             imageUrl: optionalText(formData.get("imageUrl")),
             url: optionalText(formData.get("url")),
             docUrl: optionalText(formData.get("docUrl")),
+            additionalDocs,
             externalUrl: optionalText(formData.get("externalUrl")),
             featured: formData.get("featured") === "on",
             published: formData.get("published") === "on",
@@ -340,7 +381,7 @@ export async function updateRecognitionItem(
     );
     refreshRecognitionViews();
 
-    return { ok: true, message: `Updated "${title}".`, nonce: Date.now() };
+    return { ok: true, message: `Updated "${title}" (track: ${track}).`, nonce: Date.now() };
 }
 
 export async function setRecognitionItemState(

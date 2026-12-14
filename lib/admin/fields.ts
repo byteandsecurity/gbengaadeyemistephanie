@@ -17,6 +17,7 @@ export type Field =
     | { name: string; label: string; type: "select"; options: string[]; required?: boolean; help?: string }
     | { name: string; label: string; type: "checkboxes"; options: string[]; required?: boolean; help?: string };
 
+
 /** Fields every list-based collection has. */
 export const bookkeepingFields: Field[] = [
   {

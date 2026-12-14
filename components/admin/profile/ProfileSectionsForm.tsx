@@ -204,7 +204,164 @@ export function ProfileSectionsForm({ initial }: ProfileSectionsFormProps) {
                 )}
             </SectionCard>
 
-            {/* 2. Image & CV */}
+            {/* 2. About Page & Brand Initiative */}
+            <SectionCard
+                section="about"
+                badge="About Page"
+                badgeTone="emerald"
+                title="About Page & Brand Initiative"
+                description="Hero copy, portrait role caption, and brand initiative pillars shown on /about."
+                initial={initial}
+                submitLabel="Save About & Brand"
+            >
+                {({ values, errors }) => (
+                    <>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                    Hero badge
+                                </label>
+                                <input
+                                    name="aboutBadge"
+                                    type="text"
+                                    defaultValue={asText(values.aboutBadge)}
+                                    placeholder="About the Founder & Engineer"
+                                    className={inputClass}
+                                />
+                                <FieldError error={errors.aboutBadge} />
+                            </div>
+
+                            <div>
+                                <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                    Portrait role subtitle
+                                </label>
+                                <input
+                                    name="portraitRole"
+                                    type="text"
+                                    defaultValue={asText(values.portraitRole)}
+                                    placeholder="Lead Technical Officer @ Byte & Security"
+                                    className={inputClass}
+                                />
+                                <FieldError error={errors.portraitRole} />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="about-brand-logo-url"
+                                className="block font-display text-xs font-semibold uppercase tracking-wider text-muted"
+                            >
+                                Brand logo URL
+                            </label>
+                            <input
+                                id="about-brand-logo-url"
+                                name="brandLogoUrl"
+                                type="url"
+                                defaultValue={asText(values.brandLogoUrl)}
+                                placeholder="https://utfs.io/..."
+                                className={inputClass}
+                            />
+                            <UploadThingButton
+                                endpoint="imageUploader"
+                                targetInputId="about-brand-logo-url"
+                                label="Upload brand logo"
+                            />
+                            <FieldError error={errors.brandLogoUrl} />
+                        </div>
+
+                        <div>
+                            <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                Hero headline
+                            </label>
+                            <input
+                                name="aboutHeadline"
+                                type="text"
+                                maxLength={180}
+                                defaultValue={asText(values.aboutHeadline)}
+                                placeholder="Decoding the invisible. Securing the digital future."
+                                className={inputClass}
+                            />
+                            <FieldError error={errors.aboutHeadline} />
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <div>
+                                <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                    Initiative section title
+                                </label>
+                                <input
+                                    name="brandTitle"
+                                    type="text"
+                                    defaultValue={asText(values.brandTitle)}
+                                    placeholder="Byte & Security Initiative"
+                                    className={inputClass}
+                                />
+                                <FieldError error={errors.brandTitle} />
+                            </div>
+
+                            <div>
+                                <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                    Framework badge
+                                </label>
+                                <input
+                                    name="brandBadge"
+                                    type="text"
+                                    defaultValue={asText(values.brandBadge)}
+                                    placeholder="Official Brand Framework"
+                                    className={inputClass}
+                                />
+                                <FieldError error={errors.brandBadge} />
+                            </div>
+
+                            <div>
+                                <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                    Initiative heading
+                                </label>
+                                <input
+                                    name="brandHeading"
+                                    type="text"
+                                    defaultValue={asText(values.brandHeading)}
+                                    placeholder="Bridging GRC and Engineering"
+                                    className={inputClass}
+                                />
+                                <FieldError error={errors.brandHeading} />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                Mission statement
+                            </label>
+                            <textarea
+                                name="brandMission"
+                                rows={2}
+                                defaultValue={asText(values.brandMission)}
+                                placeholder="Decoding technical complexity and global GRC standards for a safer digital future."
+                                className={inputClass}
+                            />
+                            <FieldError error={errors.brandMission} />
+                        </div>
+
+                        <div>
+                            <label className="block font-display text-xs font-semibold uppercase tracking-wider text-muted">
+                                Pillars (one per line: Title :: Description)
+                            </label>
+                            <textarea
+                                name="brandPillars"
+                                rows={6}
+                                defaultValue={asText(values.brandPillars)}
+                                placeholder={
+                                    "The Byte Breakdown :: Translating complex security and architectural terms into accessible insights for everyone.\nSecurity in Real-Time :: Analyzing global tech events, data privacy laws (GDPR, NDPR), and emerging threat vectors."
+                                }
+                                className={inputClass}
+                            />
+                            <FieldError error={errors.brandPillars} />
+                        </div>
+                    </>
+                )}
+            </SectionCard>
+
+            {/* 3. Image & CV */}
             <SectionCard
                 section="media"
                 badge="Files & Media"
@@ -265,7 +422,7 @@ export function ProfileSectionsForm({ initial }: ProfileSectionsFormProps) {
                 )}
             </SectionCard>
 
-            {/* 3. Contact & Socials */}
+            {/* 4. Contact & Socials */}
             <SectionCard
                 section="contact"
                 badge="Reach Out"
@@ -338,7 +495,7 @@ export function ProfileSectionsForm({ initial }: ProfileSectionsFormProps) {
                 )}
             </SectionCard>
 
-            {/* 4. Focus Areas */}
+            {/* 5. Focus Areas */}
             <SectionCard
                 section="focus"
                 badge="Domains"
@@ -366,7 +523,7 @@ export function ProfileSectionsForm({ initial }: ProfileSectionsFormProps) {
                 )}
             </SectionCard>
 
-            {/* 5. Software Section */}
+            {/* 6. Software Section */}
             <SectionCard
                 section="software"
                 badge="Landing Panel"
@@ -440,7 +597,7 @@ export function ProfileSectionsForm({ initial }: ProfileSectionsFormProps) {
                 )}
             </SectionCard>
 
-            {/* 6. Security Section */}
+            {/* 7. Security Section */}
             <SectionCard
                 section="security"
                 badge="Landing Panel"
@@ -514,7 +671,7 @@ export function ProfileSectionsForm({ initial }: ProfileSectionsFormProps) {
                 )}
             </SectionCard>
 
-            {/* 7. Brand Section */}
+            {/* 8. Brand Section */}
             <SectionCard
                 section="brand"
                 badge="Brand"

@@ -1,15 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container, Section } from "@/components/layout";
-import { getCredentials, getProfile, getRecognition } from "@/lib/content";
-import type { Panel } from "@/content/types";
+import {
+  getCredentials,
+  getExperience,
+  getParentCards,
+  getProfile,
+  getProjects,
+  getRecognition,
+} from "@/lib/content";
+import type { Experience, Panel, Project } from "@/content/types";
+
+export const dynamic = "force-dynamic";
+
+interface TrackPreviewItem {
+  id: string;
+  label: string;
+  meta: string;
+  href: string;
+}
+
+type ParentCardRow = Awaited<ReturnType<typeof getParentCards>>[number];
 
 function SoftwareIcon() {
   return (
       <svg
           viewBox="0 0 24 24"
           fill="none"
-          className="h-6 w-6 text-emerald-deep dark:text-emerald-light animate-float-slow"
+          className="h-6 w-6 animate-float-slow text-emerald-deep dark:text-emerald-light"
           stroke="currentColor"
           strokeWidth="1.75"
           strokeLinecap="round"
@@ -28,7 +46,7 @@ function SecurityIcon() {
       <svg
           viewBox="0 0 24 24"
           fill="none"
-          className="h-6 w-6 text-violet-deep dark:text-violet-light animate-float-slow"
+          className="h-6 w-6 animate-float-slow text-violet-deep dark:text-violet-light"
           stroke="currentColor"
           strokeWidth="1.75"
           strokeLinecap="round"
@@ -59,14 +77,84 @@ function ArrowRightIcon() {
   );
 }
 
+function buildTrackPreviews(options: {
+  track: "software" | "security";
+  projects: Project[];
+  labCards: ParentCardRow[];
+  experience: Experience[];
+}): TrackPreviewItem[] {
+  const { track, projects, labCards, experience } = options;
+  const targetTrack = track === "security" ? "cybersecurity" : "software";
+
+  const featuredProjects = projects.filter(
+      (p) => Boolean(p.featured) && (p.track === targetTrack || p.track === "both"),
+  );
+  const firstProject = featuredProjects[0];
+  const secondProject =
+      featuredProjects[1] ?? projects.filter((p) => Boolean(p.featured))[1];
+
+  const featuredExp = experience.find(
+      (e) =>
+          Boolean(e.featured) &&
+          (e.track === targetTrack ||
+              e.track === "both" ||
+              (track === "security" && e.page === "security")),
+  );
+
+  const items: TrackPreviewItem[] = [];
+
+  if (firstProject) {
+    items.push({
+      id: `proj-1-${firstProject.id}`,
+      label: firstProject.title,
+      meta: firstProject.status || "Project",
+      href: `/works?tab=projects&item=${encodeURIComponent(firstProject.id)}`,
+    });
+  }
+
+  if (track === "software") {
+    if (secondProject && secondProject.id !== firstProject?.id) {
+      items.push({
+        id: `proj-2-${secondProject.id}`,
+        label: secondProject.title,
+        meta: secondProject.status || "Project",
+        href: `/works?tab=projects&item=${encodeURIComponent(secondProject.id)}`,
+      });
+    }
+  } else {
+    const firstLabCard = labCards.find((c) => Boolean(c.featured)) ?? labCards[0];
+    if (firstLabCard) {
+      items.push({
+        id: `lab-card-${firstLabCard.id}`,
+        label: firstLabCard.name,
+        meta: firstLabCard.context || firstLabCard.category || "Lab Card",
+        href: `/works?tab=labs&card=${encodeURIComponent(firstLabCard.slug || firstLabCard.id)}`,
+      });
+    }
+  }
+
+  if (featuredExp) {
+    items.push({
+      id: `exp-${featuredExp.id}`,
+      label: featuredExp.role,
+      meta: featuredExp.org || featuredExp.period || "Experience",
+      href: `/works?tab=experience&item=${encodeURIComponent(featuredExp.id)}`,
+    });
+  }
+
+  return items.slice(0, 3);
+}
+
 function PathPanel({
                      href,
                      panel,
                      variant,
+                     previews,
                    }: {
   href: string;
   panel: Panel;
   variant: "software" | "security";
+  previews: TrackPreviewItem[];
 }) {
   const isSoftware = variant === "software";
 
@@ -86,9 +174,8 @@ function PathPanel({
       : "bg-violet dark:bg-violet-light";
 
   return (
-      <Link
-          href={href}
-          className={`group relative flex flex-col justify-between gap-10 overflow-hidden rounded-2xl border p-6 transition-all duration-500 sm:p-10 md:min-h-120 md:flex-1 md:hover:grow-[1.35] ${themeClasses}`}
+      <div
+          className={`group relative flex flex-col justify-between gap-8 overflow-hidden rounded-2xl border p-6 transition-all duration-500 sm:p-10 md:min-h-120 md:flex-1 md:hover:grow-[1.2] ${themeClasses}`}
       >
         <div
             className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-90 ${
@@ -103,62 +190,88 @@ function PathPanel({
             >
               {isSoftware ? <SoftwareIcon /> : <SecurityIcon />}
               <span className="text-xs font-semibold uppercase tracking-wider">
-              {isSoftware ? "Engineering Track" : "Security & GRC Track"}
-            </span>
+                {isSoftware ? "Engineering Track" : "Security & GRC Track"}
+              </span>
             </div>
             <span className="relative flex h-2.5 w-2.5">
-            <span
-                className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${dotColor}`}
-            />
-            <span
-                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor}`}
-            />
-          </span>
+              <span
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${dotColor}`}
+              />
+              <span
+                  className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor}`}
+              />
+            </span>
           </div>
 
           <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
-            {panel.title}
+            <Link href={href} className="focus:outline-none">
+              <span className="absolute inset-0 z-0" aria-hidden="true" />
+              {panel.title}
+            </Link>
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted sm:text-lg">
             {panel.lead}
           </p>
+
+          {previews.length > 0 ? (
+              <div className="relative z-10 mt-6 max-w-md space-y-2.5">
+                {previews.map((item) => (
+                    <Link
+                        key={item.id}
+                        href={item.href}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-line/80 bg-paper/80 px-4 py-3 text-left transition-colors hover:border-ink/30 hover:bg-paper"
+                    >
+                      <span className="min-w-0 truncate text-xs font-semibold text-ink sm:text-sm">
+                        {item.label}
+                      </span>
+                      <span className={`shrink-0 text-[11px] font-medium ${accentText}`}>
+                        {item.meta}
+                      </span>
+                    </Link>
+                ))}
+              </div>
+          ) : null}
         </div>
 
         <div className="relative z-10">
-          <ul className="max-w-md divide-y divide-line border-y border-line">
-            {panel.proof.map((line) => (
-                <li
-                    key={line}
-                    className="flex items-start gap-2.5 py-3 text-sm leading-snug text-ink/90 sm:text-[0.98rem]"
-                >
-              <span
-                  className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`}
-              />
-                  <span>{line}</span>
-                </li>
-            ))}
-          </ul>
-          <div
-              className={`mt-6 inline-flex items-center gap-2 font-display text-base font-semibold sm:text-lg ${accentText}`}
+          <Link
+              href={href}
+              className={`inline-flex items-center gap-2 font-display text-base font-semibold sm:text-lg ${accentText}`}
           >
-          <span className="underline decoration-2 underline-offset-[6px]">
-            {panel.cta}
-          </span>
+            <span className="underline decoration-2 underline-offset-[6px]">
+              {panel.cta}
+            </span>
             <ArrowRightIcon />
-          </div>
+          </Link>
         </div>
-      </Link>
+      </div>
   );
 }
 
 export default async function HomePage() {
-  const [profile, credentials, recognition] = await Promise.all([
-    getProfile(),
-    getCredentials("home"),
-    getRecognition(),
-  ]);
+  const [profile, credentials, recognition, projects, labCards, experience] =
+      await Promise.all([
+        getProfile(),
+        getCredentials("home", { featuredOnly: true }),
+        getRecognition({ featuredOnly: true }),
+        getProjects(),
+        getParentCards("lab_projects"),
+        getExperience(),
+      ]);
 
   const portraitSrc = profile.avatarUrl || "/induction.jpg";
+  const softwarePreviews = buildTrackPreviews({
+    track: "software",
+    projects,
+    labCards,
+    experience,
+  });
+  const securityPreviews = buildTrackPreviews({
+    track: "security",
+    projects,
+    labCards,
+    experience,
+  });
 
   return (
       <div className="bg-paper text-ink transition-colors duration-300">
@@ -223,9 +336,9 @@ export default async function HomePage() {
                       </p>
                     </div>
                     <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-light opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-light" />
-                  </span>
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-light opacity-75" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-light" />
+                    </span>
                   </div>
                 </div>
               </div>
@@ -240,11 +353,13 @@ export default async function HomePage() {
                 href="/software"
                 panel={profile.panels.software}
                 variant="software"
+                previews={softwarePreviews}
             />
             <PathPanel
                 href="/cybersecurity"
                 panel={profile.panels.security}
                 variant="security"
+                previews={securityPreviews}
             />
           </div>
         </Container>
@@ -252,75 +367,107 @@ export default async function HomePage() {
         {/* Credentials & Recognition (High-Signal Recruiter Proof) */}
         <div className="mt-14 space-y-6 sm:mt-20">
           <Section title="Credentials and recognition">
-            <div className="grid gap-10 md:grid-cols-2 md:gap-14">
-              <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
-                <h3 className="flex items-center gap-2.5 font-display text-lg font-bold text-ink sm:text-xl">
-                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald" />
-                  Certifications and memberships
-                </h3>
-                <dl className="mt-5 divide-y divide-line border-y border-line">
-                  {credentials.map((c) => {
-                    const linkHref = c.docUrl || c.verifyUrl || c.url;
-                    return (
-                        <div key={c.id} className="group py-4 transition-colors">
-                          <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-emerald-deep dark:group-hover:text-emerald-light sm:text-lg">
-                            {c.name}
-                          </dt>
-                          <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
-                            {c.issuer}
-                            {c.detail ? `. ${c.detail}` : ""}
-                          </dd>
-                          {linkHref ? (
-                              <dd className="mt-2">
-                                <a
-                                    href={linkHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+            <div className="grid items-start gap-10 md:grid-cols-2 md:gap-14">
+              {credentials.length > 0 ? (
+                  <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+                    <h3 className="flex items-center gap-2.5 font-display text-lg font-bold text-ink sm:text-xl">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald" />
+                      Certifications and memberships
+                    </h3>
+                    <dl className="mt-5 divide-y divide-line border-y border-line">
+                      {credentials.map((c) => {
+                        const archiveHref = `/works?tab=credentials&item=${encodeURIComponent(c.id)}`;
+                        const externalHref = c.docUrl || c.verifyUrl || c.url;
+                        return (
+                            <div
+                                key={c.id}
+                                className="group relative py-4 transition-colors"
+                            >
+                              <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-emerald-deep dark:group-hover:text-emerald-light sm:text-lg">
+                                <Link href={archiveHref} className="hover:underline">
+                                  {c.name}
+                                </Link>
+                              </dt>
+                              <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
+                                <Link href={archiveHref} className="block">
+                                  {c.issuer}
+                                  {c.detail ? `. ${c.detail}` : ""}
+                                </Link>
+                              </dd>
+                              <dd className="mt-2 flex flex-wrap items-center gap-4">
+                                <Link
+                                    href={archiveHref}
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-deep underline underline-offset-4 hover:opacity-80 dark:text-emerald-light"
                                 >
-                                  <span>{c.docUrl ? "View document" : "Verify credential"}</span>
-                                </a>
+                                  <span>View in Works</span>
+                                </Link>
+                                {externalHref ? (
+                                    <a
+                                        href={externalHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-muted underline underline-offset-4 hover:text-ink"
+                                    >
+                                      <span>{c.docUrl ? "View document" : "Verify credential"}</span>
+                                    </a>
+                                ) : null}
                               </dd>
-                          ) : null}
-                        </div>
-                    );
-                  })}
-                </dl>
-              </div>
+                            </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
+              ) : null}
 
-              <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
-                <h3 className="flex items-center gap-2.5 font-display text-lg font-bold text-ink sm:text-xl">
-                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-violet" />
-                  Honours
-                </h3>
-                <dl className="mt-5 divide-y divide-line border-y border-line">
-                  {recognition.map((r) => {
-                    const linkHref = r.docUrl || r.url || r.externalUrl;
-                    return (
-                        <div key={r.id} className="group py-4 transition-colors">
-                          <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-violet-deep dark:group-hover:text-violet-light sm:text-lg">
-                            {r.title}
-                          </dt>
-                          <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
-                            {r.detail}
-                          </dd>
-                          {linkHref ? (
-                              <dd className="mt-2">
-                                <a
-                                    href={linkHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+              {recognition.length > 0 ? (
+                  <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+                    <h3 className="flex items-center gap-2.5 font-display text-lg font-bold text-ink sm:text-xl">
+                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-violet" />
+                      Honours
+                    </h3>
+                    <dl className="mt-5 divide-y divide-line border-y border-line">
+                      {recognition.map((r) => {
+                        const archiveHref = `/works?tab=recognition&item=${encodeURIComponent(r.id)}`;
+                        const externalHref = r.docUrl || r.url || r.externalUrl;
+                        return (
+                            <div
+                                key={r.id}
+                                className="group relative py-4 transition-colors"
+                            >
+                              <dt className="font-display text-base font-semibold text-ink transition-colors group-hover:text-violet-deep dark:group-hover:text-violet-light sm:text-lg">
+                                <Link href={archiveHref} className="hover:underline">
+                                  {r.title}
+                                </Link>
+                              </dt>
+                              <dd className="mt-1 text-sm text-muted sm:text-[0.98rem]">
+                                <Link href={archiveHref} className="block">
+                                  {r.detail}
+                                </Link>
+                              </dd>
+                              <dd className="mt-2 flex flex-wrap items-center gap-4">
+                                <Link
+                                    href={archiveHref}
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-violet-deep underline underline-offset-4 hover:opacity-80 dark:text-violet-light"
                                 >
-                                  <span>{r.docUrl ? "View document" : "View details"}</span>
-                                </a>
+                                  <span>View in Works</span>
+                                </Link>
+                                {externalHref ? (
+                                    <a
+                                        href={externalHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-muted underline underline-offset-4 hover:text-ink"
+                                    >
+                                      <span>{r.docUrl ? "View document" : "View details"}</span>
+                                    </a>
+                                ) : null}
                               </dd>
-                          ) : null}
-                        </div>
-                    );
-                  })}
-                </dl>
-              </div>
+                            </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
+              ) : null}
             </div>
 
             {/* Bridge Banner to Dedicated /about & Socials Page */}

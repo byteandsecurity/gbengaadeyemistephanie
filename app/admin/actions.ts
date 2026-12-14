@@ -20,6 +20,26 @@ export interface FormState {
   nonce?: number;
 }
 
+const ABOUT_EXTRA_FIELDS: Field[] = [
+  { name: "aboutBadge", label: "About hero badge", type: "text" },
+  { name: "aboutHeadline", label: "About hero headline", type: "text", max: 180 },
+  { name: "portraitRole", label: "Portrait caption role", type: "text" },
+  { name: "brandBadge", label: "Brand framework badge", type: "text" },
+  { name: "brandTitle", label: "Brand section title", type: "text" },
+  { name: "brandHeading", label: "Brand section heading", type: "text" },
+  { name: "brandMission", label: "Brand mission statement", type: "textarea", rows: 2 },
+  { name: "brandPillars", label: "Brand pillars", type: "lines", rows: 6 },
+  { name: "brandLogoUrl", label: "Brand logo URL", type: "url" }
+];
+
+function getAllProfileFields(): Field[] {
+  const existingNames = new Set(profileFields.map((f) => f.name));
+  return [
+    ...profileFields,
+    ...ABOUT_EXTRA_FIELDS.filter((f) => !existingNames.has(f.name)),
+  ];
+}
+
 function idColumn(table: PgTable): PgColumn {
   return getTableColumns(table).id as PgColumn;
 }
@@ -63,6 +83,7 @@ function changedFields(
 /** Make the public pages and admin views pick up changes immediately. */
 function refreshSite() {
   revalidatePath("/", "layout");
+  revalidatePath("/about");
   revalidatePath("/admin", "layout");
 }
 
@@ -234,8 +255,9 @@ export async function permanentlyDeleteEntry(slug: string, id: string): Promise<
 
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireAdmin();
-  const raw = readForm(formData, profileFields);
-  const result = validate(profileFields, raw);
+  const allFields = getAllProfileFields();
+  const raw = readForm(formData, allFields);
+  const result = validate(allFields, raw);
   if (!result.ok) {
     return {
       errors: result.errors,
@@ -249,7 +271,7 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   const actor = session.user.email ?? "admin";
   const [existing] = await db.select().from(t.profile).where(eq(t.profile.id, 1));
   const changed = existing
-      ? changedFields(profileFields, existing as Record<string, unknown>, result.values)
+      ? changedFields(allFields, existing as Record<string, unknown>, result.values)
       : ["created"];
 
   const values = { ...result.values, updatedAt: new Date() } as never;
@@ -270,6 +292,7 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
 }
 
 export type ProfileSectionKey =
+    | "about"
     | "basic"
     | "media"
     | "contact"
@@ -279,6 +302,17 @@ export type ProfileSectionKey =
     | "brand";
 
 const PROFILE_SECTION_FIELDS: Record<ProfileSectionKey, string[]> = {
+  about: [
+    "aboutBadge",
+    "aboutHeadline",
+    "portraitRole",
+    "brandBadge",
+    "brandTitle",
+    "brandHeading",
+    "brandMission",
+    "brandPillars",
+    "brandLogoUrl"
+  ],
   basic: ["name", "shortName", "headline", "intro", "about"],
   media: ["avatarUrl", "cvDocUrl"],
   contact: ["email", "linkedin", "github", "socialLinks"],
@@ -299,7 +333,8 @@ export async function saveProfileSection(
     return { message: "Unknown profile section.", nonce: Date.now() };
   }
 
-  const sectionFields = profileFields.filter((f) => allowedNames.includes(f.name));
+  const allFields = getAllProfileFields();
+  const sectionFields = allFields.filter((f) => allowedNames.includes(f.name));
   const raw = readForm(formData, sectionFields);
   const result = validate(sectionFields, raw);
 

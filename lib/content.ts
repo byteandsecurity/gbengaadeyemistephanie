@@ -5,7 +5,7 @@
 // Featured items/cards sort first, followed by position and creation order.
 
 import "server-only";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb, hasDatabase } from "@/db";
 import * as t from "@/db/schema";
 import {
@@ -35,53 +35,98 @@ import type {
   Track,
 } from "@/content/types";
 
+export type ContentTrack = Track | "none";
+export type WithTrack<T> = T & { track?: ContentTrack };
+export type WithTrackCard<T> = Omit<ParentCard<T>, "track"> & {
+  track?: ContentTrack;
+  items: Array<WithTrack<T>>;
+};
+
 const orEmpty = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
-export async function getProfile(): Promise<Profile> {
-  if (!hasDatabase()) return staticProfile;
-  const [row] = await getDb().select().from(t.profile).where(eq(t.profile.id, 1));
-  if (!row) return staticProfile;
-  return {
-    name: row.name,
-    shortName: row.shortName,
-    headline: row.headline,
-    intro: row.intro,
-    about: row.about,
-    avatarUrl: orEmpty(row.avatarUrl),
-    cvDocUrl: orEmpty(row.cvDocUrl),
-    email: row.email,
-    linkedin: row.linkedin,
-    github: row.github,
-    brandGithub: row.brandGithub,
-    socialLinks: row.socialLinks,
-    brandLinks: row.brandLinks,
-    focusAreas: row.focusAreas,
-    panels: {
-      software: {
-        title: row.softwareTitle,
-        lead: row.softwareLead,
-        proof: row.softwareProof,
-        cta: row.softwareCta,
-      },
-      security: {
-        title: row.securityTitle,
-        lead: row.securityLead,
-        proof: row.securityProof,
-        cta: row.securityCta,
-      },
-    },
-  };
+function sortFeaturedFirst<T extends { featured?: boolean }>(items: T[]): T[] {
+  return [...items].sort(
+      (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)),
+  );
 }
 
-export async function getParentCards(domain?: CardDomain) {
+export type ProfileWithAbout = Profile & {
+  aboutBadge?: string;
+  aboutHeadline?: string;
+  portraitRole?: string;
+  brandBadge?: string;
+  brandTitle?: string;
+  brandHeading?: string;
+  brandMission?: string;
+  brandPillars?: string[];
+brandLogoUrl?: string;
+};
+
+export async function getProfile(): Promise<ProfileWithAbout> {
+  if (!hasDatabase()) return staticProfile;
+  try {
+    const [row] = await getDb().select().from(t.profile).where(eq(t.profile.id, 1));
+    if (!row) return staticProfile;
+    return {
+      name: row.name,
+      shortName: row.shortName,
+      headline: row.headline,
+      intro: row.intro,
+      about: row.about,
+      aboutBadge: orEmpty(row.aboutBadge),
+      aboutHeadline: orEmpty(row.aboutHeadline),
+      portraitRole: orEmpty(row.portraitRole),
+      avatarUrl: orEmpty(row.avatarUrl),
+      cvDocUrl: orEmpty(row.cvDocUrl),
+      email: row.email,
+      linkedin: row.linkedin,
+      github: row.github,
+      brandGithub: row.brandGithub,
+      brandBadge: orEmpty(row.brandBadge),
+      brandTitle: orEmpty(row.brandTitle),
+      brandHeading: orEmpty(row.brandHeading),
+      brandMission: orEmpty(row.brandMission),
+      brandPillars: row.brandPillars,
+      brandLogoUrl: orEmpty(row.brandLogoUrl),
+      socialLinks: row.socialLinks,
+      brandLinks: row.brandLinks,
+      focusAreas: row.focusAreas,
+      panels: {
+        software: {
+          title: row.softwareTitle,
+          lead: row.softwareLead,
+          proof: row.softwareProof,
+          cta: row.softwareCta,
+        },
+        security: {
+          title: row.securityTitle,
+          lead: row.securityLead,
+          proof: row.securityProof,
+          cta: row.securityCta,
+        },
+      },
+    };
+  } catch (err) {
+    console.error("[getProfile] Database query failed, falling back to staticProfile:", err);
+    return staticProfile;
+  }
+}
+
+export async function getParentCards(
+    domain?: CardDomain,
+    options?: { featuredOnly?: boolean; track?: "software" | "security" },
+): Promise<Array<WithTrack<typeof t.parentCards.$inferSelect>>> {
   if (!hasDatabase()) return [];
   const conditions = [
     eq(t.parentCards.published, true),
     eq(t.parentCards.lifecycleState, "live"),
   ];
   if (domain) conditions.push(eq(t.parentCards.domain, domain));
+  if (options?.featuredOnly) conditions.push(eq(t.parentCards.featured, true));
+  if (options?.track === "software") conditions.push(eq(t.parentCards.featuredSoftware, true));
+  if (options?.track === "security") conditions.push(eq(t.parentCards.featuredCyber, true));
 
-  return getDb()
+  const rows = await getDb()
       .select()
       .from(t.parentCards)
       .where(and(...conditions))
@@ -90,32 +135,42 @@ export async function getParentCards(domain?: CardDomain) {
           asc(t.parentCards.position),
           asc(t.parentCards.createdAt),
       );
+
+  return sortFeaturedFirst(rows) as Array<WithTrack<typeof t.parentCards.$inferSelect>>;
 }
 
-export async function getCredentials(page?: "home" | "security"): Promise<Credential[]> {
+export async function getCredentials(
+    page?: "home" | "security",
+    options?: { featuredOnly?: boolean },
+): Promise<Array<WithTrack<Credential>>> {
   if (!hasDatabase()) {
-    return page
+    let list = page
         ? staticCredentials.filter((c) => c.pages.includes(page))
         : staticCredentials;
+    if (options?.featuredOnly) list = list.filter((c) => Boolean(c.featured));
+    return sortFeaturedFirst(list);
   }
+
+  const conditions = [
+    eq(t.credentialItems.published, true),
+    eq(t.credentialItems.lifecycleState, "live"),
+  ];
+  if (options?.featuredOnly) conditions.push(eq(t.credentialItems.featured, true));
+
   const rows = await getDb()
       .select()
       .from(t.credentialItems)
-      .where(
-          and(
-              eq(t.credentialItems.published, true),
-              eq(t.credentialItems.lifecycleState, "live"),
-          ),
-      )
+      .where(and(...conditions))
       .orderBy(
           desc(t.credentialItems.featured),
           asc(t.credentialItems.position),
           asc(t.credentialItems.createdAt),
       );
 
-  const mapped: Credential[] = rows.map((r) => ({
+  const mapped: Array<WithTrack<Credential>> = rows.map((r) => ({
     id: r.id,
     cardId: orEmpty(r.cardId),
+    track: orEmpty(r.track) as ContentTrack | undefined,
     name: r.title,
     issuer: r.issuer,
     detail: r.description ?? "",
@@ -131,29 +186,40 @@ export async function getCredentials(page?: "home" | "security"): Promise<Creden
     pages: (r.pages?.length ? r.pages : ["home", "security"]) as Credential["pages"],
   }));
 
-  return page ? mapped.filter((c) => c.pages.includes(page)) : mapped;
+  const filtered = page ? mapped.filter((c) => c.pages.includes(page)) : mapped;
+  return sortFeaturedFirst(filtered);
 }
 
-export async function getRecognition(): Promise<Recognition[]> {
-  if (!hasDatabase()) return staticRecognition;
+export async function getRecognition(
+    options?: { featuredOnly?: boolean },
+): Promise<Array<WithTrack<Recognition>>> {
+  if (!hasDatabase()) {
+    const list = options?.featuredOnly
+        ? staticRecognition.filter((r) => Boolean(r.featured))
+        : staticRecognition;
+    return sortFeaturedFirst(list);
+  }
+
+  const conditions = [
+    eq(t.recognitionItems.published, true),
+    eq(t.recognitionItems.lifecycleState, "live"),
+  ];
+  if (options?.featuredOnly) conditions.push(eq(t.recognitionItems.featured, true));
+
   const rows = await getDb()
       .select()
       .from(t.recognitionItems)
-      .where(
-          and(
-              eq(t.recognitionItems.published, true),
-              eq(t.recognitionItems.lifecycleState, "live"),
-          ),
-      )
+      .where(and(...conditions))
       .orderBy(
           desc(t.recognitionItems.featured),
           asc(t.recognitionItems.position),
           asc(t.recognitionItems.createdAt),
       );
 
-  return rows.map((r) => ({
+  const mapped: Array<WithTrack<Recognition>> = rows.map((r) => ({
     id: r.id,
     cardId: orEmpty(r.cardId),
+    track: orEmpty(r.track) as ContentTrack | undefined,
     title: r.title,
     issuer: orEmpty(r.issuer),
     year: orEmpty(r.year),
@@ -165,12 +231,18 @@ export async function getRecognition(): Promise<Recognition[]> {
     externalUrl: orEmpty(r.externalUrl),
     featured: r.featured,
   }));
+
+  return sortFeaturedFirst(mapped);
 }
 
 export async function getExperience(page?: "software" | "security"): Promise<Experience[]> {
   if (!hasDatabase()) {
-    if (!page) return [...staticExperience, ...staticSecurityExperience];
-    return page === "software" ? staticExperience : staticSecurityExperience;
+    const list = !page
+        ? [...staticExperience, ...staticSecurityExperience]
+        : page === "software"
+            ? staticExperience
+            : staticSecurityExperience;
+    return sortFeaturedFirst(list);
   }
 
   const rows = await getDb()
@@ -215,67 +287,96 @@ export async function getExperience(page?: "software" | "security"): Promise<Exp
     };
   });
 
-  if (!page) return mapped;
-  return mapped.filter(
-      (e) =>
-          e.track === "both" ||
-          (page === "security" && e.track === "cybersecurity") ||
-          (page === "software" && e.track === "software"),
+  if (!page) return sortFeaturedFirst(mapped);
+  return sortFeaturedFirst(
+      mapped.filter(
+          (e) =>
+              e.track === "both" ||
+              (page === "security" && e.track === "cybersecurity") ||
+              (page === "software" && e.track === "software"),
+      ),
   );
 }
 
-export async function getProjects(): Promise<Project[]> {
-  if (!hasDatabase()) return staticProjects;
-  const rows = await getDb()
-      .select()
-      .from(t.projects)
-      .where(
-          and(
-              eq(t.projects.published, true),
-              eq(t.projects.lifecycleState, "live"),
-          ),
-      )
-      .orderBy(
-          desc(t.projects.featured),
-          asc(t.projects.position),
-          asc(t.projects.createdAt),
-      );
+export async function getProjects(options?: {
+  track?: "software" | "security";
+  featuredOnly?: boolean;
+}): Promise<Project[]> {
+  let list: Project[];
 
-  return rows.map((r) => ({
-    id: r.id,
-    slug: orEmpty(r.slug),
-    title: r.title,
-    tier: (r.tier as Project["tier"]) ?? "featured",
-    track: (r.track as Track) ?? "software",
-    status: r.status as Status,
-    period: orEmpty(r.period),
-    tagline: orEmpty(r.tagline),
-    stack: r.stack,
-    description: r.description,
-    highlights: r.highlights,
-    liveUrl: orEmpty(r.liveUrl),
-    repoUrl: orEmpty(r.repoUrl),
-    docUrl: orEmpty(r.docUrl),
-    externalUrl: orEmpty(r.externalUrl),
-    featured: r.featured,
-  }));
+  if (!hasDatabase()) {
+    list = staticProjects;
+  } else {
+    const conditions = [
+      eq(t.projects.published, true),
+      eq(t.projects.lifecycleState, "live"),
+    ];
+    if (options?.featuredOnly) conditions.push(eq(t.projects.featured, true));
+
+    const rows = await getDb()
+        .select()
+        .from(t.projects)
+        .where(and(...conditions))
+        .orderBy(
+            desc(t.projects.featured),
+            asc(t.projects.position),
+            asc(t.projects.createdAt),
+        );
+
+    list = rows.map((r) => ({
+      id: r.id,
+      slug: orEmpty(r.slug),
+      title: r.title,
+      tier: (r.tier as Project["tier"]) ?? "featured",
+      track: (r.track as Track) ?? "software",
+      status: r.status as Status,
+      period: orEmpty(r.period),
+      tagline: orEmpty(r.tagline),
+      stack: r.stack,
+      description: r.description,
+      highlights: r.highlights,
+      liveUrl: orEmpty(r.liveUrl),
+      repoUrl: orEmpty(r.repoUrl),
+      docUrl: orEmpty(r.docUrl),
+      externalUrl: orEmpty(r.externalUrl),
+      featured: r.featured,
+    }));
+  }
+
+  if (options?.featuredOnly) {
+    list = list.filter((p) => Boolean(p.featured));
+  }
+
+  if (options?.track) {
+    const targetTrack = options.track === "security" ? "cybersecurity" : "software";
+    list = list.filter((p) => p.track === "both" || p.track === targetTrack);
+  }
+
+  return sortFeaturedFirst(list);
 }
 
-export async function getResearch(page?: "software" | "security"): Promise<Research[]> {
+export async function getResearch(
+    page?: "software" | "security",
+    options?: { featuredOnly?: boolean },
+): Promise<Research[]> {
   if (!hasDatabase()) {
-    return page
+    let list = page
         ? staticResearch.filter((r) => r.pages.includes(page))
         : staticResearch;
+    if (options?.featuredOnly) list = list.filter((r) => Boolean(r.featured));
+    return sortFeaturedFirst(list);
   }
+
+  const conditions = [
+    eq(t.researchItems.published, true),
+    eq(t.researchItems.lifecycleState, "live"),
+  ];
+  if (options?.featuredOnly) conditions.push(eq(t.researchItems.featured, true));
+
   const rows = await getDb()
       .select()
       .from(t.researchItems)
-      .where(
-          and(
-              eq(t.researchItems.published, true),
-              eq(t.researchItems.lifecycleState, "live"),
-          ),
-      )
+      .where(and(...conditions))
       .orderBy(
           desc(t.researchItems.featured),
           asc(t.researchItems.position),
@@ -297,7 +398,8 @@ export async function getResearch(page?: "software" | "security"): Promise<Resea
     pages: (r.pages?.length ? r.pages : ["software", "security"]) as Research["pages"],
   }));
 
-  return page ? mapped.filter((r) => r.pages.includes(page)) : mapped;
+  const filtered = page ? mapped.filter((r) => r.pages.includes(page)) : mapped;
+  return sortFeaturedFirst(filtered);
 }
 
 export async function getStages(): Promise<Stage[]> {
@@ -325,7 +427,7 @@ export async function getStages(): Promise<Stage[]> {
 }
 
 export async function getLabs(): Promise<LabProject[]> {
-  if (!hasDatabase()) return staticLabs;
+  if (!hasDatabase()) return sortFeaturedFirst(staticLabs);
   const rows = await getDb()
       .select()
       .from(t.labProjectItems)
@@ -341,7 +443,7 @@ export async function getLabs(): Promise<LabProject[]> {
           asc(t.labProjectItems.projectNumber),
       );
 
-  return rows.map((r) => ({
+  const mapped = rows.map((r) => ({
     id: r.id,
     cardId: orEmpty(r.cardId),
     number: r.projectNumber,
@@ -356,61 +458,70 @@ export async function getLabs(): Promise<LabProject[]> {
     url: orEmpty(r.url),
     featured: r.featured,
   }));
+
+  return sortFeaturedFirst(mapped);
 }
 
-/** Grouped Parent Cards + nested items for Works, Software, and Cybersecurity pages. */
+export async function getItemLinks(): Promise<ItemLink[]> {
+  if (!hasDatabase()) return [];
+  const rows = await getDb().select().from(t.itemLinks);
+  return rows.map(
+      (l): ItemLink => ({
+        id: l.id,
+        sourceDomain: l.sourceDomain,
+        sourceId: l.sourceId,
+        targetDomain: l.targetDomain,
+        targetId: l.targetId,
+        relationLabel: orEmpty(l.relationLabel),
+      }),
+  );
+}
+
+/** Grouped Parent Cards + nested items + item_links for Works, Software, and Cybersecurity pages. */
 export async function getGroupedCardsWithItems() {
-  const [cards, exp, creds, recs, res, labs, links] = await Promise.all([
+  const [cards, exp, credentialsList, recs, res, labsList, links] = await Promise.all([
     getParentCards(),
     getExperience(),
     getCredentials(),
     getRecognition(),
     getResearch(),
     getLabs(),
-    hasDatabase() ? getDb().select().from(t.itemLinks) : Promise.resolve([]),
+    getItemLinks(),
   ]);
 
-  const groupByDomain = <T extends { cardId?: string }>(
+  const groupByDomain = <T extends { cardId?: string; featured?: boolean }>(
       domain: CardDomain,
       items: T[],
-  ): ParentCard<T>[] =>
-      cards
-          .filter((c) => c.domain === domain)
-          .map((c) => ({
-            id: c.id,
-            domain,
-            slug: c.slug,
-            name: c.name,
-            category: orEmpty(c.category),
-            context: orEmpty(c.context),
-            region: orEmpty(c.region),
-            description: c.description,
-            tags: c.tags,
-            docUrl: orEmpty(c.docUrl),
-            url: orEmpty(c.url),
-            featuredSoftware: c.featuredSoftware,
-            featuredCyber: c.featuredCyber,
-            featured: c.featured,
-            lifecycleState: c.lifecycleState as ParentCard["lifecycleState"],
-            position: c.position,
-            items: items.filter((item) => item.cardId === c.id),
-          }));
+  ): WithTrackCard<T>[] =>
+      sortFeaturedFirst(cards.filter((c) => c.domain === domain)).map((c) => ({
+        id: c.id,
+        domain,
+        slug: c.slug,
+        track: orEmpty(c.track) as ContentTrack | undefined,
+        name: c.name,
+        category: orEmpty(c.category),
+        context: orEmpty(c.context),
+        region: orEmpty(c.region),
+        description: c.description,
+        tags: c.tags,
+        docUrl: orEmpty(c.docUrl),
+        url: orEmpty(c.url),
+        featuredSoftware: c.featuredSoftware,
+        featuredCyber: c.featuredCyber,
+        featured: c.featured,
+        lifecycleState: c.lifecycleState as ParentCard["lifecycleState"],
+        position: c.position,
+        items: sortFeaturedFirst(items.filter((item) => item.cardId === c.id)) as Array<
+            WithTrack<T>
+        >,
+      }));
 
   return {
     experienceCards: groupByDomain("experience", exp),
-    credentialCards: groupByDomain("credentials", creds),
+    credentialCards: groupByDomain("credentials", credentialsList),
     recognitionCards: groupByDomain("recognition", recs),
     researchCards: groupByDomain("research", res),
-    labProjectCards: groupByDomain("lab_projects", labs),
-    links: links.map(
-        (l): ItemLink => ({
-          id: l.id,
-          sourceDomain: l.sourceDomain,
-          sourceId: l.sourceId,
-          targetDomain: l.targetDomain,
-          targetId: l.targetId,
-          relationLabel: orEmpty(l.relationLabel),
-        }),
-    ),
+    labProjectCards: groupByDomain("lab_projects", labsList),
+    links,
   };
 }

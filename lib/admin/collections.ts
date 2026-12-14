@@ -41,6 +41,19 @@ export const profileFields: Field[] = [
   { name: "securityLead", label: "Security panel: lead", type: "textarea", required: true, rows: 3 },
   { name: "securityProof", label: "Security panel: proof points", type: "lines", required: true, rows: 4, help: "One per line." },
   { name: "securityCta", label: "Security panel: button text", type: "text", required: true },
+  { name: "aboutBadge", label: "About hero badge", type: "text" },
+  { name: "aboutHeadline", label: "About hero headline", type: "text", max: 180 },
+  { name: "portraitRole", label: "Portrait caption role", type: "text" },
+  { name: "brandBadge", label: "Brand framework badge", type: "text" },
+  { name: "brandTitle", label: "Brand section title", type: "text" },
+  { name: "brandHeading", label: "Brand section heading", type: "text" },
+  { name: "brandMission", label: "Brand mission statement", type: "textarea", rows: 2 },
+  {
+    name: "brandPillars",
+    label: "Brand pillars (Title :: Description, one per line)",
+    type: "lines",
+    rows: 6,
+  },
 ];
 
 export const collections: Collection[] = [
@@ -69,7 +82,7 @@ export const collections: Collection[] = [
   },
   {
     slug: "projects",
-    label: "Software & security projects",
+    label: "Software & Security Projects",
     singular: "project",
     appearsOn: "Software page, Cybersecurity page, and Works page",
     table: t.projects,
@@ -94,7 +107,7 @@ export const collections: Collection[] = [
   },
   {
     slug: "research",
-    label: "Research summaries",
+    label: "Research Summaries",
     singular: "summary",
     appearsOn: "Software, Cybersecurity, and Works pages",
     table: t.researchItems,
@@ -116,7 +129,7 @@ export const collections: Collection[] = [
   },
   {
     slug: "labs",
-    label: "Lab projects",
+    label: "Lab Projects",
     singular: "lab project",
     appearsOn: "Cybersecurity page and Works page",
     table: t.labProjectItems,
@@ -150,7 +163,7 @@ export const collections: Collection[] = [
   },
   {
     slug: "credentials",
-    label: "Certifications and memberships",
+    label: "Certifications and Memberships",
     singular: "credential",
     appearsOn: "Landing page, Cybersecurity page, and Works page",
     table: t.credentialItems,
@@ -175,7 +188,7 @@ export const collections: Collection[] = [
   },
   {
     slug: "recognition",
-    label: "Honours & recognition",
+    label: "Honours & Recognition",
     singular: "recognition",
     appearsOn: "Landing page, Cybersecurity page, and Works page",
     table: t.recognitionItems,

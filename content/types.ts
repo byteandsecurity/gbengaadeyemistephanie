@@ -45,6 +45,7 @@ export interface ParentCard<TItem = unknown> {
   domain: CardDomain;
   slug: string;
   name: string;
+  track?: Track;
   category?: string;
   context?: string;
   region?: string;
@@ -73,6 +74,7 @@ export interface Credential {
   imageUrl?: string;
   verifyUrl?: string;
   docUrl?: string;
+  additionalDocs?: string[];
   url?: string;
   featured?: boolean;
   /** Where the entry appears: the landing page and/or the security page */
@@ -90,6 +92,7 @@ export interface Recognition {
   imageUrl?: string;
   url?: string;
   docUrl?: string;
+  additionalDocs?: string[];
   externalUrl?: string;
   featured?: boolean;
 }
@@ -111,6 +114,7 @@ export interface Experience {
   bullets: string[];
   linkedProjectId?: string;
   docUrl?: string;
+  additionalDocs?: string[];
   externalUrl?: string;
   url?: string;
   featured?: boolean;
@@ -132,6 +136,7 @@ export interface Project {
   liveUrl?: string;
   repoUrl?: string;
   docUrl?: string;
+  additionalDocs?: string[];
   externalUrl?: string;
   featured?: boolean;
 }
@@ -145,6 +150,7 @@ export interface Research {
   tag?: string;
   summary: string;
   docUrl?: string;
+  additionalDocs?: string[];
   externalUrl?: string;
   url?: string;
   featured?: boolean;
@@ -174,6 +180,7 @@ export interface LabProject {
   summary: string;
   tags: string[];
   docUrl?: string;
+  additionalDocs?: string[];
   repoUrl?: string;
   externalUrl?: string;
   url?: string;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, eq, isNull, type SQLWrapper } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import type { AnyPgTable, PgColumn } from "drizzle-orm/pg-core";
 import { getDb, hasDatabase } from "@/db";
 import * as t from "@/db/schema";
@@ -12,8 +12,9 @@ function getGermanGreeting(hour: number): string {
     return "Guten Abend";
 }
 
-type LiveItemTable = AnyPgTable & {
-    deletedAt: SQLWrapper;
+type LiveChildItemTable = AnyPgTable & {
+    cardId: PgColumn;
+    deletedAt: PgColumn;
     lifecycleState: PgColumn;
 };
 
@@ -36,56 +37,71 @@ async function getDashboardStats() {
 
     const db = getDb();
 
-    const activeParent = (domain: string) =>
-        and(
-            eq(t.parentCards.domain, domain),
-            isNull(t.parentCards.deletedAt),
-            eq(t.parentCards.lifecycleState, "live"),
-        );
-
-    const countLiveItems = (table: LiveItemTable) =>
+    const countLiveChildItems = (table: LiveChildItemTable) =>
         db
             .select({ value: count() })
             .from(table)
-            .where(and(isNull(table.deletedAt), eq(table.lifecycleState, "live")));
+            .innerJoin(t.parentCards, eq(table.cardId, t.parentCards.id))
+            .where(
+                and(
+                    isNull(table.deletedAt),
+                    eq(table.lifecycleState, "live"),
+                    isNull(t.parentCards.deletedAt),
+                    eq(t.parentCards.lifecycleState, "live"),
+                ),
+            );
 
-    const [
-        [recCards],
-        [recItems],
-        [credCards],
-        [credItems],
-        [resCards],
-        [resItems],
-        [labCards],
-        [labItems],
-        [projItems],
-        [expCards],
-        [expItems],
-    ] = await Promise.all([
-        db.select({ value: count() }).from(t.parentCards).where(activeParent("recognition")),
-        countLiveItems(t.recognitionItems),
-        db.select({ value: count() }).from(t.parentCards).where(activeParent("credentials")),
-        countLiveItems(t.credentialItems),
-        db.select({ value: count() }).from(t.parentCards).where(activeParent("research")),
-        countLiveItems(t.researchItems),
-        db.select({ value: count() }).from(t.parentCards).where(activeParent("lab_projects")),
-        countLiveItems(t.labProjectItems),
-        countLiveItems(t.projects),
-        db.select({ value: count() }).from(t.parentCards).where(activeParent("experience")),
-        countLiveItems(t.experienceItems),
+    // Batch 1 (4 queries): all parent card counts in 1 grouped query + 3 child item tables
+    const [parentDomainRows, [recItems], [credItems], [resItems]] =
+        await Promise.all([
+            db
+                .select({
+                    domain: t.parentCards.domain,
+                    value: count(),
+                })
+                .from(t.parentCards)
+                .where(
+                    and(
+                        isNull(t.parentCards.deletedAt),
+                        eq(t.parentCards.lifecycleState, "live"),
+                    ),
+                )
+                .groupBy(t.parentCards.domain),
+            countLiveChildItems(t.recognitionItems),
+            countLiveChildItems(t.credentialItems),
+            countLiveChildItems(t.researchItems),
+        ]);
+
+    // Batch 2 (3 queries): remaining tables (projects has no parent card)
+    const [[labItems], [projItems], [expItems]] = await Promise.all([
+        countLiveChildItems(t.labProjectItems),
+        db
+            .select({ value: count() })
+            .from(t.projects)
+            .where(
+                and(
+                    isNull(t.projects.deletedAt),
+                    eq(t.projects.lifecycleState, "live"),
+                ),
+            ),
+        countLiveChildItems(t.experienceItems),
     ]);
 
+    const cardCountsByDomain = new Map(
+        parentDomainRows.map((row) => [row.domain, row.value]),
+    );
+
     return {
-        recognitionCards: recCards?.value ?? 0,
+        recognitionCards: cardCountsByDomain.get("recognition") ?? 0,
         recognitionItems: recItems?.value ?? 0,
-        credentialCards: credCards?.value ?? 0,
+        credentialCards: cardCountsByDomain.get("credentials") ?? 0,
         credentialItems: credItems?.value ?? 0,
-        researchCards: resCards?.value ?? 0,
+        researchCards: cardCountsByDomain.get("research") ?? 0,
         researchItems: resItems?.value ?? 0,
-        labCards: labCards?.value ?? 0,
+        labCards: cardCountsByDomain.get("lab_projects") ?? 0,
         labItems: labItems?.value ?? 0,
         projectItems: projItems?.value ?? 0,
-        experienceCards: expCards?.value ?? 0,
+        experienceCards: cardCountsByDomain.get("experience") ?? 0,
         experienceItems: expItems?.value ?? 0,
     };
 }
