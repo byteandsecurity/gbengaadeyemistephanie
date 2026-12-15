@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageHero, Section } from "@/components/layout";
+import { MobileHeroToggle } from "@/components/MobileHeroToggle";
 import {
     CompactProjectsList,
     ExpandableParentCards,
@@ -115,10 +116,19 @@ export default async function SoftwarePage() {
                 tone="cobalt"
                 title="Interfaces that hold up in real use."
                 lead="Responsive web and cross-platform mobile work in React, Next.js and React Native, with security considered from the first screen."
-                items={stack}
-                itemsLabel="Tools I work with"
+                items={[]}
+                itemsLabel=""
                 visual={<HeroSoftwareVisual />}
             />
+
+            <div className="border-b border-sky-500/20 bg-gradient-to-r from-sky-950 via-blue-950 to-indigo-950 text-white">
+                <Container className="py-3.5 sm:py-6">
+                    <MobileHeroToggle
+                        label="Tools I work with"
+                        items={stack}
+                    />
+                </Container>
+            </div>
 
             {hasRow1 ? (
                 <Section title="Experience & Certifications">

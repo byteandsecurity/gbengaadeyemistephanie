@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageHero, Section } from "@/components/layout";
+import { MobileHeroToggle } from "@/components/MobileHeroToggle";
 import {
     CompactProjectsList,
     ExpandableParentCards,
@@ -95,10 +96,19 @@ export default async function CybersecurityPage() {
                 tone="amber"
                 title="Risk, evidence and response, written so others can act on it."
                 lead="Risk posture, incident evidence, and practical compliance documentation."
-                items={credentials.map((c) => c.name)}
-                itemsLabel="Certifications"
+                items={[]}
+                itemsLabel=""
                 visual={<HeroSecurityVisual />}
             />
+
+            <div className="border-b border-violet-500/20 bg-gradient-to-r from-violet-950 via-purple-950 to-indigo-950 text-white">
+                <Container className="py-3.5 sm:py-6">
+                    <MobileHeroToggle
+                        label="Certifications"
+                        items={credentials.map((c) => c.name)}
+                    />
+                </Container>
+            </div>
 
             {hasRow1 ? (
                 <Section title="Experience & Certifications">

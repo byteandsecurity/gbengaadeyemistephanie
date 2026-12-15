@@ -475,32 +475,43 @@ export function WorksExplorer({
                 </div>
             </div>
 
-            {/* Category Tabs */}
-            <div className="flex flex-wrap gap-2 border-b border-line pb-4">
-                {tabs.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => selectTab(tab.id)}
-                            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-semibold transition-colors ${
-                                isActive
-                                    ? "bg-violet text-white"
-                                    : "border border-line bg-surface text-muted hover:text-ink"
-                            }`}
-                        >
-                            <span>{tab.label}</span>
-                            <span
-                                className={`rounded-full px-2 py-0.5 text-xs ${
-                                    isActive ? "bg-white/20 text-white" : "bg-paper text-ink"
+            {/* Category Tabs — single horizontal row on mobile with visible scroll */}
+            <div className="border-b border-line pb-4">
+                <div
+                    role="tablist"
+                    aria-label="Works categories"
+                    className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-2.5 [scrollbar-color:rgba(139,92,246,0.55)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-violet/50 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-surface"
+                >
+                    {tabs.map((tab) => {
+                        const isActive = activeTab === tab.id;
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => selectTab(tab.id)}
+                                className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-semibold transition-colors ${
+                                    isActive
+                                        ? "bg-violet text-white"
+                                        : "border border-line bg-surface text-muted hover:text-ink"
                                 }`}
                             >
-                                {tab.count}
-                            </span>
-                        </button>
-                    );
-                })}
+                                <span>{tab.label}</span>
+                                <span
+                                    className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                                        isActive ? "bg-white/20 text-white" : "bg-paper text-ink"
+                                    }`}
+                                >
+                                    {tab.count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+                <p className="mt-1.5 text-[11px] text-muted sm:hidden">
+                    Swipe or scroll horizontally to see all categories →
+                </p>
             </div>
 
             {/* Pagination Summary */}
