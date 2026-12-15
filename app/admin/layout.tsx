@@ -2,71 +2,72 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
-import { collections } from "@/lib/admin/collections";
+import { AdminHeaderControls } from "@/components/admin/AdminHeaderControls";
 import { signOut } from "./login/actions";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s | Admin" },
-  robots: { index: false, follow: false },
+    title: { default: "Admin", template: "%s | Admin" },
+    robots: { index: false, follow: false },
 };
 
 interface AdminLayoutProps {
-  children: ReactNode;
+    children: ReactNode;
 }
 
 export default async function AdminLayout({ children }: AdminLayoutProps) {
-  // Only used to decide what to show. Each page and action checks access itself.
-  const session = await getSession();
-  const signedIn = Boolean(session?.mfaVerified);
+    const session = await getSession();
+    const signedIn = Boolean(session?.mfaVerified);
 
-  return (
-      <div className="min-h-screen bg-paper">
-        <header className="border-b border-line bg-white">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
-            <p className="font-display text-lg font-bold">Portfolio admin</p>
-            <div className="flex items-center gap-5 font-display text-[0.95rem]">
-              <Link href="/" className="underline underline-offset-4">
-                View site
-              </Link>
-              {signedIn ? (
-                  <form action={signOut}>
-                    <button type="submit" className="underline underline-offset-4">
-                      Sign out
-                    </button>
-                  </form>
-              ) : null}
-            </div>
-          </div>
-          {signedIn ? (
-              <nav aria-label="Admin" className="mx-auto max-w-6xl px-5 pb-3 sm:px-8">
-                <ul className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[0.95rem]">
-                  <li>
-                    <Link href="/admin" className="underline-offset-4 hover:underline">
-                      Dashboard
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/admin/profile" className="underline-offset-4 hover:underline">
-                      Profile
-                    </Link>
-                  </li>
-                  {collections.map((c) => (
-                      <li key={c.slug}>
-                        <Link href={`/admin/c/${c.slug}`} className="underline-offset-4 hover:underline">
-                          {c.label}
+    return (
+        <div className="min-h-screen bg-paper text-ink">
+            <header className="border-b border-line bg-surface">
+                <div className="site-container flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+                    <div className="flex items-center gap-3">
+                        <Link
+                            href="/admin"
+                            className="font-display text-lg font-bold tracking-tight text-ink transition-colors hover:text-violet-light"
+                        >
+                            Portfolio Admin
                         </Link>
-                      </li>
-                  ))}
-                  <li>
-                    <Link href="/admin/activity" className="underline-offset-4 hover:underline">
-                      Activity
-                    </Link>
-                  </li>
-                </ul>
-              </nav>
-          ) : null}
-        </header>
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">{children}</div>
-      </div>
-  );
+                        <span className="rounded-full border border-violet/30 bg-violet-soft px-2.5 py-0.5 font-display text-xs font-semibold text-violet-light">
+              Workspace
+            </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 font-display text-sm font-medium sm:gap-4">
+                        {signedIn ? (
+                            <Link
+                                href="/admin"
+                                className="text-muted transition-colors hover:text-ink"
+                            >
+                                Dashboard
+                            </Link>
+                        ) : null}
+
+                        <Link
+                            href="/"
+                            className="text-muted transition-colors hover:text-ink"
+                        >
+                            View Live Site
+                        </Link>
+
+                        <AdminHeaderControls />
+
+                        {signedIn ? (
+                            <form action={signOut}>
+                                <button
+                                    type="submit"
+                                    className="rounded-xl border border-line bg-paper px-3.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-danger/50 hover:bg-danger-soft hover:text-danger"
+                                >
+                                    Sign Out
+                                </button>
+                            </form>
+                        ) : null}
+                    </div>
+                </div>
+            </header>
+
+            <main className="site-container px-5 py-10 sm:px-8">{children}</main>
+        </div>
+    );
 }

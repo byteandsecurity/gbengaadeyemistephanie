@@ -56,6 +56,7 @@ export function SiteHeader({ name }: { name: string }) {
             {/* Theme Toggle Button */}
             <button
                 type="button"
+                suppressHydrationWarning
                 aria-label="Toggle light/dark theme"
                 onClick={toggleTheme}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink transition-all hover:scale-105 hover:border-violet"

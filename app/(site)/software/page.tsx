@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bullets, Container, PageHero, Row, Section, StatusTag } from "@/components/layout";
-import { getExperience, getProjects, getResearch } from "@/lib/content";
+import { Container, PageHero, Section } from "@/components/layout";
+import {
+    CompactProjectsList,
+    ExpandableParentCards,
+} from "@/components/TrackPreviewSections";
+import { getGroupedCardsWithItems, getProjects } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
     title: "Software engineering",
     description:
-        "Front-end and mobile work in React, Next.js and React Native: Sidmach Technologies, a biometric voting system and mobile apps.",
+        "Front-end and mobile work in React, Next.js and React Native: production interfaces, resilient state, and security built in from screen one.",
 };
 
 const stack = [
@@ -32,15 +38,13 @@ function HeroSoftwareVisual() {
     return (
         <div className="flex flex-col items-center text-center lg:items-end lg:text-right">
             <div className="relative flex h-44 w-44 items-center justify-center sm:h-52 sm:w-52">
-                {/* Subtle outer perimeter rings */}
                 <div className="pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-white/5" />
                 <div className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-white/25" />
 
-                {/* Large Code Brackets Icon */}
                 <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    className="relative h-24 w-24 text-white drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)] animate-float-slow sm:h-28 sm:w-28"
+                    className="relative h-24 w-24 animate-float-slow text-white drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)] sm:h-28 sm:w-28"
                     stroke="currentColor"
                     strokeWidth="1.4"
                     strokeLinecap="round"
@@ -67,11 +71,28 @@ function HeroSoftwareVisual() {
 }
 
 export default async function SoftwarePage() {
-    const [experience, projects, research] = await Promise.all([
-        getExperience("software"),
-        getProjects(),
-        getResearch("software"),
+    const [featuredProjects, grouped] = await Promise.all([
+        getProjects({ track: "software", featuredOnly: true }),
+        getGroupedCardsWithItems(),
     ]);
+
+    const softwareExperienceCards = grouped.experienceCards.filter(
+        (c) => c.featuredSoftware || c.featured,
+    );
+    const softwareCredentialCards = grouped.credentialCards.filter(
+        (c) => c.featuredSoftware || c.featured,
+    );
+    const softwareResearchCards = grouped.researchCards.filter(
+        (c) => c.featuredSoftware || c.featured,
+    );
+    const softwareRecognitionCards = grouped.recognitionCards.filter(
+        (c) => c.featuredSoftware || c.featured,
+    );
+
+    const hasRow1 =
+        softwareExperienceCards.length > 0 || softwareCredentialCards.length > 0;
+    const hasRow3 =
+        softwareResearchCards.length > 0 || softwareRecognitionCards.length > 0;
 
     return (
         <div className="bg-paper text-ink transition-colors duration-300">
@@ -99,79 +120,75 @@ export default async function SoftwarePage() {
                 visual={<HeroSoftwareVisual />}
             />
 
-            <Section title="Experience">
-                <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {experience.map((job) => (
-                        <Row
-                            key={job.id}
-                            meta={
-                                <>
-                                    <p>{job.period}</p>
-                                    {job.place ? <p className="mt-0.5 text-muted">{job.place}</p> : null}
-                                    {job.status ? (
-                                        <p className="mt-2">
-                                            <StatusTag status={job.status} tone="cobalt" />
-                                        </p>
-                                    ) : null}
-                                </>
-                            }
-                            title={job.role}
-                            subtitle={job.org}
-                        >
-                            {job.summary ? <p className="mb-4 max-w-2xl text-muted">{job.summary}</p> : null}
-                            <Bullets items={job.bullets} />
-                        </Row>
-                    ))}
-                </div>
-            </Section>
-
-            <Section title="Projects">
-                <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {projects.map((project) => (
-                        <Row
-                            key={project.id}
-                            meta={
-                                <>
-                                    <p>
-                                        <StatusTag status={project.status} tone="cobalt" />
-                                    </p>
-                                    {project.period ? <p className="mt-2 text-muted">{project.period}</p> : null}
-                                    <div className="mt-3 flex flex-wrap gap-1.5">
-                                        {project.stack.map((tech) => (
-                                            <span
-                                                key={tech}
-                                                className="rounded-md border border-line bg-paper px-2 py-0.5 text-xs text-ink/80"
-                                            >
-                        {tech}
-                      </span>
-                                        ))}
-                                    </div>
-                                </>
-                            }
-                            title={project.title}
-                        >
-                            <p className="max-w-2xl text-ink/90">{project.description}</p>
-                            <div className="mt-4">
-                                <Bullets items={project.highlights} />
+            {hasRow1 ? (
+                <Section title="Experience & Certifications">
+                    <div className="grid items-start gap-8 lg:grid-cols-[7fr_3fr]">
+                        {softwareExperienceCards.length > 0 ? (
+                            <div>
+                                <h3 className="mb-3 font-display text-base font-bold text-ink">
+                                    Experience
+                                </h3>
+                                <ExpandableParentCards
+                                    cards={softwareExperienceCards}
+                                    worksTab="experience"
+                                    accent="emerald"
+                                />
                             </div>
-                        </Row>
-                    ))}
-                </div>
-            </Section>
+                        ) : null}
 
-            <Section
-                id="research"
-                title="Research"
-                intro="Written during my internship at ChamsMobile. These are summaries only."
-            >
-                <div className="rounded-2xl border border-line bg-surface px-6 py-2 [&>article]:py-7 [&>article:first-child]:pt-7">
-                    {research.map((paper) => (
-                        <Row key={paper.id} meta={<p>{paper.context}</p>} title={paper.title}>
-                            <p className="max-w-2xl text-ink/90">{paper.summary}</p>
-                        </Row>
-                    ))}
-                </div>
-            </Section>
+                        {softwareCredentialCards.length > 0 ? (
+                            <div>
+                                <h3 className="mb-3 font-display text-base font-bold text-ink">
+                                    Certifications
+                                </h3>
+                                <ExpandableParentCards
+                                    cards={softwareCredentialCards}
+                                    worksTab="certificates"
+                                    accent="emerald"
+                                    paginateSingle
+                                />
+                            </div>
+                        ) : null}
+                    </div>
+                </Section>
+            ) : null}
+
+            {featuredProjects.length > 0 ? (
+                <Section title="Projects">
+                    <CompactProjectsList projects={featuredProjects} accent="emerald" />
+                </Section>
+            ) : null}
+
+            {hasRow3 ? (
+                <Section id="research" title="Research & Recognition">
+                    <div className="grid items-start gap-8 lg:grid-cols-[7fr_3fr]">
+                        {softwareResearchCards.length > 0 ? (
+                            <div>
+                                <h3 className="mb-3 font-display text-base font-bold text-ink">Research</h3>
+                                <ExpandableParentCards
+                                    cards={softwareResearchCards}
+                                    worksTab="research"
+                                    accent="emerald"
+                                />
+                            </div>
+                        ) : null}
+
+                        {softwareRecognitionCards.length > 0 ? (
+                            <div>
+                                <h3 className="mb-3 font-display text-base font-bold text-ink">
+                                    Recognition
+                                </h3>
+                                <ExpandableParentCards
+                                    cards={softwareRecognitionCards}
+                                    worksTab="recognition"
+                                    accent="emerald"
+                                    paginateSingle
+                                />
+                            </div>
+                        ) : null}
+                    </div>
+                </Section>
+            ) : null}
 
             <Container className="pb-8">
                 <p className="text-sm text-muted">

@@ -28,29 +28,29 @@ async function completeSignIn(code: string, enrolling: boolean): Promise<AuthSta
 
   // Update succeeds only if this step is newer than the last one used, so a code works once.
   const accepted =
-    step === null
-      ? []
-      : await getDb()
-          .update(adminUsers)
-          .set({ totpEnabled: true, totpLastStep: step, lastLoginAt: new Date() })
-          .where(
-            and(
-              eq(adminUsers.id, user.id),
-              or(isNull(adminUsers.totpLastStep), lt(adminUsers.totpLastStep, step)),
-            ),
-          )
-          .returning({ id: adminUsers.id });
+      step === null
+          ? []
+          : await getDb()
+              .update(adminUsers)
+              .set({ totpEnabled: true, totpLastStep: step, lastLoginAt: new Date() })
+              .where(
+                  and(
+                      eq(adminUsers.id, user.id),
+                      or(isNull(adminUsers.totpLastStep), lt(adminUsers.totpLastStep, step)),
+                  ),
+              )
+              .returning({ id: adminUsers.id });
 
   if (accepted.length === 0) {
     await Promise.all(keys.map(recordFailure));
-    await audit(user.email, "mfa_failed");
+    await audit(user.email, "auth.mfa_failed");
     return { error: "That code is not valid. Wait for the next code and try again." };
   }
 
   await endSession(); // new session id after privilege change
   await startSession(user.id, true);
   await clearFailures(keys);
-  await audit(user.email, enrolling ? "mfa_enabled" : "login");
+  await audit(user.email, enrolling ? "auth.mfa_enabled" : "auth.login");
   redirect("/admin");
 }
 

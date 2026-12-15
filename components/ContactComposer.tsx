@@ -5,19 +5,26 @@ import { useState } from "react";
 interface ContactComposerProps {
     email: string;
     whatsappNumber?: string; // e.g., "2348012345678" (digits only, no +)
+    recipientName?: string;
 }
 
-export function ContactComposer({ email, whatsappNumber = "" }: ContactComposerProps) {
+export function ContactComposer({
+                                    email,
+                                    whatsappNumber = "",
+                                    recipientName = "Stephanie",
+                                }: ContactComposerProps) {
     const [name, setName] = useState("");
     const [topic, setTopic] = useState("Software Engineering");
     const [message, setMessage] = useState("");
 
-    const formattedBody = `Hi Stephanie,\n\n${message.trim() || "I'd love to connect regarding a role or project."}${
-        name.trim() ? `\n\n— ${name.trim()}` : ""
-    }`;
+    const greetingName = recipientName.trim() || "Stephanie";
+
+    const formattedBody = `Hi ${greetingName},\n\n${
+        message.trim() || "I'd love to connect regarding a role or project."
+    }${name.trim() ? `\n\n— ${name.trim()}` : ""}`;
 
     const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(
-        `[${topic}] Portfolio Inquiry${name.trim() ? ` from ${name.trim()}` : ""}`
+        `[${topic}] Portfolio Inquiry${name.trim() ? ` from ${name.trim()}` : ""}`,
     )}&body=${encodeURIComponent(formattedBody)}`;
 
     const cleanPhone = whatsappNumber.replace(/\D/g, "");
@@ -88,7 +95,13 @@ export function ContactComposer({ email, whatsappNumber = "" }: ContactComposerP
                         href={mailtoHref}
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet/40 bg-violet-soft px-4 py-2.5 font-display text-sm font-semibold text-violet-deep transition-all hover:border-violet hover:bg-violet hover:text-white dark:text-violet-light"
                     >
-                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            className="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <rect width="20" height="16" x="2" y="4" rx="2" />
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                         </svg>
@@ -101,7 +114,13 @@ export function ContactComposer({ email, whatsappNumber = "" }: ContactComposerP
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald/40 bg-emerald-soft px-4 py-2.5 font-display text-sm font-semibold text-emerald-deep transition-all hover:border-emerald hover:bg-emerald hover:text-white dark:text-emerald-light"
                     >
-                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg
+                            className="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                        >
                             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                         </svg>
                         Send via WhatsApp
