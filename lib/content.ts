@@ -37,12 +37,14 @@ import type {
 
 export type ContentTrack = Track | "none";
 export type WithTrack<T> = T & { track?: ContentTrack };
-export type WithTrackCard<T> = Omit<ParentCard<T>, "track"> & {
-  track?: ContentTrack;
+export type WithTrackCard<T> = ParentCard<T> & {
   items: Array<WithTrack<T>>;
 };
 
 const orEmpty = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
+
+const toTrack = (v: unknown): Track | undefined =>
+    v === "software" || v === "cybersecurity" || v === "both" ? v : undefined;
 
 function sortFeaturedFirst<T extends { featured?: boolean }>(items: T[]): T[] {
   return [...items].sort(
@@ -59,7 +61,7 @@ export type ProfileWithAbout = Profile & {
   brandHeading?: string;
   brandMission?: string;
   brandPillars?: string[];
-brandLogoUrl?: string;
+  brandLogoUrl?: string;
 };
 
 export async function getProfile(): Promise<ProfileWithAbout> {
@@ -497,7 +499,7 @@ export async function getGroupedCardsWithItems() {
         id: c.id,
         domain,
         slug: c.slug,
-        track: orEmpty(c.track) as ContentTrack | undefined,
+        track: toTrack(c.track),
         name: c.name,
         category: orEmpty(c.category),
         context: orEmpty(c.context),
