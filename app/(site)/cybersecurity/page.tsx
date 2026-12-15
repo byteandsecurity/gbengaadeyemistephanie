@@ -16,14 +16,14 @@ export const metadata: Metadata = {
 function HeroSecurityVisual() {
     return (
         <div className="flex flex-col items-center text-center lg:items-end lg:text-right">
-            <div className="relative flex h-44 w-44 items-center justify-center sm:h-52 sm:w-52">
+            <div className="relative flex h-28 w-28 items-center justify-center sm:h-52 sm:w-52">
                 <div className="pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-white/5" />
-                <div className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-white/25" />
+                <div className="pointer-events-none absolute inset-3 rounded-full border border-dashed border-white/25 sm:inset-4" />
 
                 <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    className="relative h-24 w-24 animate-float-slow text-white drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)] sm:h-28 sm:w-28"
+                    className="relative h-14 w-14 animate-float-slow text-white drop-shadow-[0_12px_28px_rgba(0,0,0,0.35)] sm:h-28 sm:w-28"
                     stroke="currentColor"
                     strokeWidth="1.4"
                     strokeLinecap="round"
@@ -35,13 +35,13 @@ function HeroSecurityVisual() {
                 </svg>
             </div>
 
-            <p className="mt-4 font-display text-xs font-semibold uppercase tracking-widest text-white/80">
+            <p className="mt-2.5 font-display text-[11px] font-semibold uppercase tracking-widest text-white/80 sm:mt-4 sm:text-xs">
                 Cybersecurity &amp; GRC Track
             </p>
-            <p className="mt-1 font-display text-lg font-bold text-white">
+            <p className="mt-0.5 font-display text-sm font-bold text-white sm:mt-1 sm:text-lg">
                 Controls, Audits &amp; Defense
             </p>
-            <p className="mt-1 max-w-xs text-sm leading-relaxed text-white/80">
+            <p className="mt-1 hidden max-w-xs text-sm leading-relaxed text-white/80 sm:block">
                 Risk posture, incident evidence, and practical compliance documentation.
             </p>
         </div>

@@ -95,21 +95,21 @@ export default async function AboutPage() {
                 </Container>
             </div>
 
-            <div className="py-12 sm:py-20">
+            <div className="py-10 sm:py-20">
                 <Container>
                     {/* Main Bio Grid */}
-                    <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-                        <div>
-                            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-emerald-deep dark:text-emerald-light">
-                                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald" />
-                                <span>{aboutBadge}</span>
+                    <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12">
+                        <div className="min-w-0">
+                            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-emerald-deep dark:text-emerald-light">
+                                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald" />
+                                <span className="truncate">{aboutBadge}</span>
                             </div>
 
-                            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
+                            <h1 className="mt-4 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
                                 {aboutHeadline}
                             </h1>
 
-                            <div className="mt-6 space-y-4 text-base leading-relaxed text-ink/90 sm:text-lg">
+                            <div className="mt-5 space-y-3.5 text-base leading-relaxed text-ink/90 sm:mt-6 sm:space-y-4 sm:text-lg">
                                 {profile.about.length > 0 ? (
                                     profile.about.map((para, idx) => (
                                         <p key={idx} className={idx === 0 ? "text-ink/90" : "text-muted"}>
@@ -135,7 +135,7 @@ export default async function AboutPage() {
                             </div>
 
                             {profile.focusAreas.length > 0 ? (
-                                <div className="mt-6 flex flex-wrap gap-2">
+                                <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
                                     {profile.focusAreas.map((area) => (
                                         <span
                                             key={area}
@@ -196,12 +196,12 @@ export default async function AboutPage() {
                     </div>
 
                     {/* Byte & Security Brand Section */}
-                    <div className="mt-20">
+                    <div className="mt-12 sm:mt-20">
                         <Section title={brandTitle}>
-                            <div className="rounded-2xl border border-emerald/30 bg-gradient-to-br from-emerald-soft via-surface to-paper p-6 sm:p-10">
-                                <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                                    <div className="flex items-start gap-4">
-                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald/30 bg-neutral-950/95 border-white/15 p-2 shadow-sm">
+                            <div className="rounded-2xl border border-emerald/30 bg-gradient-to-br from-emerald-soft via-surface to-paper p-5 sm:p-10">
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+                                    <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
+                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald/30 bg-white/95 p-2 shadow-sm dark:bg-neutral-900 sm:h-12 sm:w-12">
                                             {profile.brandLogoUrl ? (
                                                 <img
                                                     src={profile.brandLogoUrl}
@@ -212,25 +212,25 @@ export default async function AboutPage() {
                                                 <BrandIcon className="h-7 w-7" />
                                             )}
                                         </div>
-                                        <div>
-                                            <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-deep ring-1 ring-emerald/30 dark:text-emerald-light">
-                                                {brandBadge}
+                                        <div className="min-w-0 flex-1">
+                                            <div className="inline-flex max-w-full items-center gap-2 rounded-lg bg-emerald-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-deep ring-1 ring-emerald/30 dark:text-emerald-light sm:px-3 sm:text-xs">
+                                                <span className="truncate">{brandBadge}</span>
                                             </div>
-                                            <h3 className="mt-2.5 font-display text-2xl font-bold text-ink sm:text-3xl">
+                                            <h3 className="mt-2 break-words font-display text-xl font-bold text-ink sm:mt-2.5 sm:text-3xl">
                                                 {brandHeading}
                                             </h3>
                                         </div>
                                     </div>
-                                    <p className="max-w-md text-sm text-muted">
+                                    <p className="max-w-md text-sm leading-relaxed text-muted">
                                         <strong className="text-ink">Mission:</strong> {brandMission}
                                     </p>
                                 </div>
 
-                                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
                                     {pillars.map((pillar, idx) => (
                                         <div
                                             key={`${pillar.title}-${idx}`}
-                                            className="rounded-xl border border-line bg-paper/80 p-5 backdrop-blur-sm"
+                                            className="min-w-0 rounded-xl border border-line bg-paper/80 p-4 backdrop-blur-sm sm:p-5"
                                         >
                                             <span className="text-xs font-semibold text-emerald-deep dark:text-emerald-light">
                                                 Pillar {idx + 1}
@@ -251,7 +251,7 @@ export default async function AboutPage() {
                                                 href={url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="rounded-xl border border-emerald/30 bg-paper px-4 py-2 text-xs font-semibold text-emerald-deep transition-colors hover:border-emerald dark:text-emerald-light"
+                                                className="max-w-full truncate rounded-xl border border-emerald/30 bg-paper px-4 py-2 text-xs font-semibold text-emerald-deep transition-colors hover:border-emerald dark:text-emerald-light"
                                             >
                                                 {formatLinkLabel(url)}
                                             </a>
@@ -263,14 +263,14 @@ export default async function AboutPage() {
                     </div>
 
                     {/* Socials & Digital Hub */}
-                    <div className="mt-20">
+                    <div className="mt-12 sm:mt-20">
                         <Section title="Connect & Social Channels">
                             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                 <a
                                     href={profile.github}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="group rounded-2xl border border-line bg-surface p-6 transition-all hover:border-violet/60 hover:bg-violet-soft"
+                                    className="group min-w-0 rounded-2xl border border-line bg-surface p-5 transition-all hover:border-violet/60 hover:bg-violet-soft sm:p-6"
                                 >
                                     <p className="text-xs font-semibold uppercase tracking-wider text-violet-deep dark:text-violet-light">
                                         Code Repository
@@ -287,7 +287,7 @@ export default async function AboutPage() {
                                     href={profile.linkedin}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="group rounded-2xl border border-line bg-surface p-6 transition-all hover:border-emerald/60 hover:bg-emerald-soft"
+                                    className="group min-w-0 rounded-2xl border border-line bg-surface p-5 transition-all hover:border-emerald/60 hover:bg-emerald-soft sm:p-6"
                                 >
                                     <p className="text-xs font-semibold uppercase tracking-wider text-emerald-deep dark:text-emerald-light">
                                         Professional Network
@@ -302,7 +302,7 @@ export default async function AboutPage() {
 
                                 <a
                                     href={`mailto:${profile.email}`}
-                                    className="group rounded-2xl border border-line bg-surface p-6 transition-all hover:border-ink/40"
+                                    className="group min-w-0 rounded-2xl border border-line bg-surface p-5 transition-all hover:border-ink/40 sm:p-6"
                                 >
                                     <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                                         Direct Contact
@@ -315,14 +315,14 @@ export default async function AboutPage() {
                                     href={brandHref}
                                     target={isBrandLive ? "_blank" : undefined}
                                     rel={isBrandLive ? "noopener noreferrer" : undefined}
-                                    className="group rounded-2xl border border-line bg-surface p-6 transition-all hover:border-emerald/60 hover:bg-emerald-soft"
+                                    className="group min-w-0 rounded-2xl border border-line bg-surface p-5 transition-all hover:border-emerald/60 hover:bg-emerald-soft sm:p-6"
                                 >
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between gap-2">
                                         <p className="text-xs font-semibold uppercase tracking-wider text-emerald-deep dark:text-emerald-light">
                                             Brand Asset
                                         </p>
                                         {!isBrandLive && (
-                                            <span className="rounded-full border border-emerald/30 bg-emerald-soft px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-emerald-deep dark:text-emerald-light">
+                                            <span className="shrink-0 rounded-full border border-emerald/30 bg-emerald-soft px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-emerald-deep dark:text-emerald-light">
                                                 Soon
                                             </span>
                                         )}
@@ -344,7 +344,7 @@ export default async function AboutPage() {
                                             href={url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-violet/50"
+                                            className="max-w-full truncate rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-violet/50"
                                         >
                                             {formatLinkLabel(url)}
                                         </a>
